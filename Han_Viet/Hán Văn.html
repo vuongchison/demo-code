@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hán Văn</title>
+<meta name="claude:search" content="Trang Hán Văn học từ vựng chữ Hán cổ theo 50 bài của sách Hán văn tân khóa bản: mỗi chữ có chữ Hán, âm Hán Việt, bộ thủ và nghĩa. Người học chọn bài, lật thẻ ghi nhớ, làm trắc nghiệm, gõ âm Hán Việt và tra cứu danh sách. Giao diện nền trắng, dải xanh lá cây đậm như con dấu, chữ Hán lớn kiểu sách in. Có thêm bài tập điền chữ vào chỗ trống và gõ lại câu chữ Hán từ câu tiếng Việt. Còn gọi là flashcard Hán Việt, bộ thẻ học chữ Nho.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141211);--ink:light-dark(#1b1714,#f1ebe4);--mute:light-dark(#6d635b,#a99e94);--line:light-dark(#e7e1da,#322d29);--soft:light-dark(#f7f3ee,#1e1a17);--seal:light-dark(#14532d,#2a7d50);--bad:light-dark(#c42b22,#e5503f);--on:#fff;--ok:light-dark(#1f7a4d,#5cc28d);--han:"Noto Serif TC","Songti TC","PMingLiU",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 16px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+.han{font-family:var(--han);font-weight:700}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:5.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mute);font:400 13px/1.6 "Be Vietnam Pro",system-ui,sans-serif}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--seal);color:var(--on);padding-block:22px 18px}
+header .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.stamp{width:64px;height:64px;border:3px solid var(--on);border-radius:8px;display:grid;place-items:center;font-size:30px;line-height:1;flex:none}
+header h1{margin:0;font-size:clamp(26px,4.4vw,40px);line-height:1.05;font-weight:700}
+header p{margin:4px 0 0;opacity:.92;font-size:15px}
+</style>
+<header class="band"><div class="wrap">
+  <div class="stamp han" aria-hidden="true">漢</div>
+  <div><h1>Hán Văn</h1>
+  <p>807 chữ mới trong 50 bài · chữ Hán, âm Hán Việt, bộ thủ và nghĩa theo sách của Nguyễn Khuê</p></div>
+</div></header>
+
+<style>
+.pick{border-bottom:1px solid var(--line);padding-block:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:6px;padding-block:4px 8px}
+.chip{position:relative;flex:none;min-width:44px;padding:0 10px;font-weight:500;overflow:hidden}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{position:absolute;left:0;bottom:0;height:4px;background:var(--ok)}
+.now{font-size:15px;color:var(--mute);margin:2px 0 0}
+.now b{color:var(--ink)}
+.small{min-height:36px;padding:0 12px;font-size:14px}
+.tabs{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.tab[aria-selected=true]{background:var(--seal);color:var(--on);border-color:var(--seal)}
+</style>
+<section class="band pick"><div class="wrap">
+  <div class="row" style="justify-content:space-between">
+    <strong>Chọn bài</strong>
+    <div class="row"><button class="small" id="all">Tất cả</button><button class="small" id="none">Bỏ chọn</button></div>
+  </div>
+  <div class="chips scroll" id="chips" role="group" aria-label="Các bài"></div>
+  <p class="now" id="now"></p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-m="card">Thẻ ghi nhớ</button>
+    <button class="tab" role="tab" data-m="quiz">Trắc nghiệm</button>
+    <button class="tab" role="tab" data-m="type">Gõ âm</button>
+    <button class="tab" role="tab" data-m="list">Danh sách</button>
+    <button class="tab" role="tab" data-m="fill">Điền chỗ trống</button>
+    <button class="tab" role="tab" data-m="tr">Dịch câu</button>
+  </div>
+</div></section>
+
+<style>
+main{padding-block:22px 40px}
+.pane{display:none}.pane.on{display:block}
+.opts{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:14px;color:var(--mute);font-size:15px}
+.opts label{display:flex;gap:6px;align-items:center;min-height:44px}
+.opts input[type=checkbox]{width:20px;height:20px;accent-color:var(--seal)}
+.opts select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px}
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);border:1px solid var(--line);border-radius:18px;overflow:hidden;min-height:340px}
+.face{display:grid;place-items:center;background:var(--soft);padding:24px;cursor:pointer;position:relative}
+.big{font-size:clamp(120px,22vw,210px);line-height:1}
+.tag{position:absolute;top:14px;left:16px;font-size:13px;color:var(--mute)}
+.back{padding:26px clamp(18px,3vw,36px);display:flex;flex-direction:column;gap:10px;justify-content:center}
+.rd{font-size:clamp(34px,5vw,48px);line-height:1.05;font-weight:700;margin:0}
+.meta{color:var(--mute);font-size:15px}
+.mean{font-size:18px;margin:0}
+.hide{visibility:hidden}
+.ask{color:var(--mute);font-size:17px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.bar .grow{flex:1}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.good{border-color:var(--ok);color:var(--ok);font-weight:500}
+.bad{border-color:var(--seal);color:var(--seal);font-weight:500}
+.count{color:var(--mute);font-size:15px}
+.say{align-self:flex-start;min-height:36px;font-size:14px}
+@media(max-width:640px){.card{grid-template-columns:minmax(0,1fr)}.face{min-height:230px}}
+</style>
+<main class="band"><div class="wrap">
+
+<section class="pane" id="p-card">
+  <div class="opts">
+    <label>Mặt trước <select id="dir"><option value="c">Chữ Hán</option><option value="v">Âm và nghĩa</option></select></label>
+    <label><input type="checkbox" id="unk"> Chỉ chữ chưa thuộc</label>
+    <label><input type="checkbox" id="shuf"> Xáo trộn</label>
+  </div>
+  <div class="card" id="card">
+    <div class="face" id="face" title="Bấm để lật"><span class="tag" id="ctag"></span><div id="front"></div></div>
+    <div class="back" id="back"></div>
+  </div>
+  <div class="bar">
+    <button id="prev" aria-label="Thẻ trước">←</button>
+    <button class="primary" id="flip">Lật thẻ</button>
+    <button id="next" aria-label="Thẻ sau">→</button>
+    <span class="count grow" id="ccount"></span>
+    <button class="bad" id="no">Chưa thuộc</button>
+    <button class="good" id="yes">Đã thuộc</button>
+  </div>
+  <p class="meta">Phím tắt: Space lật thẻ, ← → chuyển thẻ, 1 chưa thuộc, 2 đã thuộc.</p>
+</section>
+
+<style>
+.q{border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;align-items:center}
+.qbig{font-size:clamp(96px,16vw,150px);line-height:1;text-align:center;background:var(--soft);border-radius:14px;padding:18px 0}
+.qtext{font-size:20px;font-weight:500;background:var(--soft);border-radius:14px;padding:22px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choices button{min-height:64px;text-align:left;padding:10px 16px;font-size:17px;line-height:1.35}
+.choices .hz{font-family:var(--han);font-size:40px;text-align:center;font-weight:700}
+.choices .right{background:var(--ok);border-color:var(--ok);color:#fff}
+.choices .wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{margin:14px 0 0;min-height:1.6em}
+.score{font-size:15px;color:var(--mute)}
+.score b{color:var(--ink);font-size:20px}
+@media(max-width:640px){.q{grid-template-columns:minmax(0,1fr)}.choices{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="pane" id="p-quiz">
+  <div class="opts">
+    <label>Dạng câu hỏi <select id="qt"><option value="r">Chữ Hán → âm Hán Việt</option><option value="m">Chữ Hán → nghĩa</option><option value="c">Âm và nghĩa → chữ Hán</option></select></label>
+    <span class="score">Đúng <b id="qok">0</b> / <b id="qall">0</b></span>
+    <button class="small" id="qreset">Làm lại</button>
+  </div>
+  <div class="q"><div id="qprompt"></div><div class="choices" id="qch"></div></div>
+  <p class="fb" id="qfb"></p>
+  <div class="bar"><button class="primary" id="qnext">Câu tiếp</button></div>
+</section>
+
+<style>
+.type{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px)}
+.type input{width:100%;min-height:52px;font-size:20px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg)}
+.hint{color:var(--mute);margin:10px 0 0}
+@media(max-width:640px){.type{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="pane" id="p-type">
+  <div class="opts">
+    <label><input type="checkbox" id="len"> Không cần dấu</label>
+    <label><input type="checkbox" id="thint"> Hiện nghĩa làm gợi ý</label>
+    <span class="score">Đúng <b id="tok">0</b> / <b id="tall">0</b></span>
+  </div>
+  <div class="type">
+    <div class="qbig han" id="tchar"></div>
+    <form id="tform" autocomplete="off">
+      <label for="tin" class="meta">Gõ âm Hán Việt của chữ này</label>
+      <input id="tin" lang="vi" spellcheck="false" autocapitalize="off">
+      <p class="hint" id="thintx"></p>
+      <div class="bar"><button class="primary" id="tgo" type="submit">Kiểm tra</button><button type="button" id="tskip">Bỏ qua</button></div>
+      <p class="fb" id="tfb"></p>
+    </form>
+  </div>
+</section>
+
+<style>
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tools input[type=search]{flex:1 1 260px;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);font-size:16px}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+td.hz{font-family:var(--han);font-size:30px;font-weight:700;line-height:1.15}
+td.r{font-weight:700;white-space:nowrap}
+td.b,td.n{color:var(--mute);font-size:14px;white-space:nowrap}
+td input{width:22px;height:22px;accent-color:var(--ok)}
+.lh td{background:var(--soft);font-weight:700;padding-block:10px}
+.lh .han{font-weight:700}
+@media(max-width:600px){.lh td{padding-inline-start:0!important}.lh td::before{display:none}}
+</style>
+<section class="pane" id="p-list">
+  <div class="tools">
+    <input type="search" id="q" placeholder="Tìm theo chữ Hán, âm hoặc nghĩa (vd: thủy, nước, 水)" aria-label="Tìm từ">
+    <label class="opts" style="margin:0"><input type="checkbox" id="lall"> Tìm trong cả 50 bài</label>
+  </div>
+  <p class="count" id="lcount"></p>
+  <table class="stack"><thead><tr><th>Chữ</th><th>Âm</th><th>Nghĩa</th><th>Bộ</th><th>Thuộc</th></tr></thead><tbody id="lbody"></tbody></table>
+</section>
+
+<style>
+.ex{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.exh{font-size:22px;margin:4px 0}.exv{margin:0;color:var(--mute)}
+mark{background:color-mix(in srgb,var(--seal) 24%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+.fh{font-size:clamp(28px,5vw,40px);line-height:1.5;letter-spacing:.06em}
+.blank{display:inline-block;min-width:1.3em;border-bottom:3px solid var(--seal);margin-inline:2px}
+.q.one{grid-template-columns:minmax(0,1fr)}.type.one{grid-template-columns:minmax(0,1fr)}
+</style>
+<section class="pane" id="p-fill">
+  <div class="opts"><span class="score">Đúng <b id="fok">0</b> / <b id="fall">0</b></span><button class="small" id="freset">Làm lại</button></div>
+  <div class="q one"><div id="fprompt"></div><div class="choices" id="fch"></div></div>
+  <p class="fb" id="ffb"></p>
+  <div class="bar"><button class="primary" id="fnext">Câu tiếp</button></div>
+</section>
+<section class="pane" id="p-tr">
+  <div class="opts"><label><input type="checkbox" id="rhint"> Gợi ý: hiện các chữ (xáo trộn)</label><span class="score">Đúng <b id="rok">0</b> / <b id="rall">0</b></span></div>
+  <div class="type one"><div class="qtext" id="rprompt"></div>
+    <form id="rform" autocomplete="off">
+      <label for="rin" class="meta">Gõ lại câu chữ Hán (không cần dấu câu)</label>
+      <input id="rin" lang="zh-Hant" spellcheck="false">
+      <p class="hint" id="rhintx"></p>
+      <div class="bar"><button class="primary" id="rgo" type="submit">Kiểm tra</button><button type="button" id="rshow">Xem đáp án</button><button type="button" id="rskip">Bỏ qua</button></div>
+      <p class="fb" id="rfb"></p>
+    </form></div>
+</section>
+
+<p class="meta" style="margin-top:28px">Từ vựng lấy từ phần “Chữ mới” (bài 1: “Nghĩa chữ”) của bài 1 đến bài 50. Sách chỉ in âm và nghĩa, nên chữ Hán được ghép lại theo bài đọc và bộ thủ; nếu gặp chữ nào khác với sách, hãy đối chiếu bản in. Bộ thủ ghi theo tên và số thứ tự trong sách. Tiến độ “đã thuộc” lưu trên trình duyệt này.</p>
+</div></main>
+
+<script id="data" type="application/json">[{"n":1,"h":"數目","t":"Số mục","w":[["第","đệ","trúc 118","Thứ tự."],["一","nhất","nhất 1","Số một. Số kép (dùng cho khó sửa đổi gian dối): 壹."],["課","khóa","ngôn 149","Bài học. Thuế."],["數","số","phốc 66","Số đếm. Số mệnh. Một âm là SỔ: Đếm. Vài ba."],["目","mục","mục 109","Mắt. Các mục trong sách."],["二","nhị","nhị 7","Số hai. Số kép: 弍, 貳."],["三","tam","nhất 1","Số ba. Số kép: 叁."],["四","tứ","vi 31","Số bốn. Số kép: 肆."],["五","ngũ","nhị 7","Số năm. Số kép: 伍."],["六","lục","bát 12","Số sáu. Số kép: 陸."],["七","thất","nhất 1","Số bảy. Số kép: 柒."],["八","bát","bát 12","Số tám. Số kép: 捌."],["九","cửu","ất 5","Số chín. Số kép: 玖."],["十","thập","thập 24","Số mười. Số kép: 拾."],["百","bách","bạch 106","Số trăm. Cũng đọc là BÁ. Số kép: 佰."],["千","thiên","thập 24","Số nghìn. Số kép: 仟."],["萬","vạn","thảo 140","Số vạn, mười nghìn. Cũng viết 万."],["億","ức","nhân 9","Số ức, mười vạn."],["兆","triệu","nhân 10","Số triệu, mười ức. Điềm."],["秭","tỷ","hòa 115","Số tỷ, một nghìn triệu."]]},{"n":2,"h":"身體","t":"Thân thể","w":[["身","thân","thân 158","Mình, thân thể."],["體","thể","cốt 188","Thân, mình. Cách thức. Cũng viết: 体."],["人","nhân","nhân 9","Người."],["有","hữu","nguyệt 74","Có."],["部","bộ","ấp 163","Phần."],["份","phận","nhân 9","Phần."],["首","thủ","thủ 185","Đầu. Người đứng đầu. Bài thơ."],["與","dữ","cữu 134","Cùng, với, và. Một âm là DỰ: Tham dự."],["肢","chi","nhục 130","Chân tay."],["在","tại","thổ 32","Ở. Còn."],["上","thượng","nhất 1","Trên, ở trên. Một âm là THƯỚNG: Lên. Dâng lên."],["居","cư","thi 44","Ở."],["中","trung","cổn 2","Giữa, trong. Một âm là TRÚNG: Đúng, hợp."],["兩","lưỡng","nhập 11","Hai. Một âm là LƯỢNG: Đơn vị đo lường (một phần 16 của một cân). Cũng viết: 両."],["手","thủ","thủ 64","Tay."],["旁","bàng","phương 70","Một bên, bên cạnh."],["足","túc","túc 157","Chân. Đầy đủ."],["下","hạ","nhất 1","Dưới, ở dưới. Một âm là HÁ: Xuống."]]},{"n":3,"h":"首","t":"Thủ","w":[["腦","não","nhục 130","Óc."],["其","kỳ","bát 12","Của nó."],["外","ngoại","tịch 36","Ngoài, bên ngoài."],["為","vi","trảo 87","Là. Làm. Một âm là VỊ: Vì."],["面","diện","diện 176","Mặt. Bề mặt."],["眉","my","mục 109","Lông mày."],["鼻","tỵ","tỵ 209","Mũi."],["口","khẩu","khẩu 30","Miệng."],["舌","thiệt","thiệt 135","Lưỡi."],["內","nội","nhập 11","Bên trong."],["耳","nhĩ","nhĩ 128","Tai."],["以","dĩ","nhân 9","Lấy. Dùng. Để. Cho đến."],["見","kiến","kiến 147","Thấy. Một âm là HIỆN: Tỏ rõ, hiện ra."],["聽","thính","nhĩ 128","Nghe. Cũng viết: 听."]]},{"n":4,"h":"口","t":"Khẩu","w":[["唇","thần","khẩu 30","Môi. Cũng viết: 脣."],["齒","xỉ","xỉ 211","Răng. Tuổi tác."],["色","sắc","sắc 139","Màu."],["赤","xích","xích 155","Màu đỏ."],["白","bạch","bạch 106","Màu trắng."],["飲","ẩm","thực 184","Uống. Đồ uống."],["食","thực","thực 184","Ăn. Đồ ăn. Một âm là TỰ: Cho ăn."],["從","tùng","xích 60","Theo. Do. Cũng đọc TÒNG. Một âm là TÚNG: Buông thả. Lại một âm là THUNG: Thung dung."],["入","nhập","nhập 11","Vào."],["言","ngôn","ngôn 149","Nói. Lời nói."],["語","ngữ","ngôn 149","Nói. Lời nói."],["出","xuất","khảm 17","Ra."]]},{"n":5,"h":"身","t":"Thân","w":[["分","phân","đao 18","Chia. Chia rẽ. Đơn vị đo lường (một phần mười của tấc). Một âm là PHẬN: Danh phận, chức phận. Giới hạn. Một âm nữa là PHẦN: Một phần trong toàn thể."],["胸","hung","nhục 130","Ngực. Tấm lòng."],["腹","phúc","nhục 130","Bụng. Tấm lòng."],["後","hậu","xích 60","Sau. Con cháu."],["背","bối","nhục 130","Lưng. Mặt trái."],["心","tâm","tâm 61","Tim. Lòng."],["肺","phế","nhục 130","Phổi."],["肝","can","nhục 130","Gan."],["胃","vị","nhục 130","Dạ dày."],["大","đại","đại 37","Lớn. Tiếng tôn xưng người khác."],["小","tiểu","tiểu 42","Nhỏ. Nhỏ mọn."],["腸","trường","nhục 130","Ruột."]]},{"n":6,"h":"四肢","t":"Tứ chi","w":[["是","thị","nhật 72","Là. Đúng, phải. Ấy."],["左","tả","công 48","Bên trái."],["右","hữu","khẩu 30","Bên phải."],["共","cộng","bát 12","Tính gộp lại. Cùng, chung."],["指","chỉ","thủ 64","Ngón tay. Lấy ngón tay mà trỏ."],["能","năng","nhục 130","Có thể. Có thể làm được. Tài sức."],["取","thủ","hựu 29","Lấy."],["物","vật","ngưu 93","Đồ vật. Các loài sinh ra trong trời đất."],["作","tác","nhân 9","Làm."],["事","sự","quyết 6","Việc. Làm việc. Thờ."],["可","khả","khẩu 30","Có thể. Đáng. Được. Nên."],["行","hành","hành 144","Đi. Làm. Một âm là HẠNH: Nết na. Lại một âm là HÀNG: Hàng lối. Cửa hàng."],["亦","diệc","đầu 8","Cũng."],["走","tẩu","tẩu 156","Chạy."]]},{"n":7,"h":"家庭","t":"Gia đình","w":[["家","gia","miên 40","Nhà. Người có học vấn chuyên môn."],["庭","đình","nghiễm 53","Sân."],["祖","tổ","kỳ 113","Ông (người đẻ ra cha mình)."],["父","phụ","phụ 88","Cha."],["母","mẫu","vô 80","Mẹ."],["兄","huynh","nhân 10","Anh. Tiếng tôn xưng bạn."],["弟","đệ","cung 57","Em trai."],["及","cập","hựu 29","Kịp. Bằng. Đến. Và, với."],["姊","tỷ","nữ 38","Chị."],["妹","muội","nữ 38","Em gái."],["我","ngã","qua 62","Ta, tôi. Của ta, của tôi."],["生","sinh","sinh 100","Sống. Đẻ ra. Loài sinh vật. Học trò."],["子","tử","tử 39","Con. Con trai. Một âm là TÝ: Chi thứ nhất trong 12 chi."],["女","nữ","nữ 38","Con gái."],["先","tiên","nhân 10","Trước."],["汝","nhữ","thủy 85","Mày, tiếng đối xưng."],["同","đồng","khẩu 30","Cùng."]]},{"n":8,"h":"親恩","t":"Thân ân","w":[["親","thân","kiến 147","Thân yêu. Gần gũi. Cha mẹ. Tự mình."],["恩","ân","tâm 61","Ơn."],["初","sơ","đao 18","Mới, bắt đầu."],["時","thời","nhật 72","Mùa. Giờ. Lúc. Cũng đọc THÌ."],["飢","cơ","thực 184","Đói. Cũng viết: 饑."],["不","bất","nhất 1","Chẳng, không."],["自","tự","tự 132","Bởi. Từ. Mình. Chính mình."],["寒","hàn","miên 40","Rét, lạnh."],["衣","y","y 145","Áo. Một âm là Ý: Mặc áo."],["乳","nhũ","ất 5","Cái vú. Sữa. Cho bú."],["哺","bộ","khẩu 30","Mớm."],["之","chi","phiệt 4","Của. Ấy. Đi. Đại danh từ chỉ ngôi thứ ba (đó, nó...)."],["懷","hoài","tâm 61","Nhớ. Ôm, mang."],["抱","bảo","thủ 64","Ôm, bế."],["年","niên","can 51","Năm. Tuổi."],["稍","sảo","hòa 115","Chút ít."],["長","trường","trường 168","Dài. Lâu. Một âm là TRƯỞNG: Lớn. Lớn lên. Đứng đầu."],["又","hựu","hựu 29","Lại."],["使","sử","nhân 9","Sai khiến. Một âm là SỨ: Đi sứ."],["學","học","tử 39","Học; bắt chước; tìm điều hiểu biết."],["者","giả","lão 125","Người, kẻ. Cái, điều, sự..."],["忘","vong","tâm 61","Quên."]]},{"n":9,"h":"家族","t":"Gia tộc","w":[["族","tộc","phương 70","Họ. Loài."],["伯","bá","nhân 9","Bác (anh của cha)."],["叔","thúc","hựu 29","Chú."],["舅","cữu","cữu 134","Cậu (anh hoặc em trai của mẹ)."],["姑","cô","nữ 38","Cô (chị hoặc em gái của cha)."],["姨","di","nữ 38","Dì (chị hoặc em gái của mẹ)."],["戚","thích","qua 62","Thương xót. Lo lắng. Thân thuộc bên ngoại."],["遠","viễn","sước 162","Xa. Tránh xa."],["近","cận","sước 162","Gần. Thân gần."],["疏","sơ","sơ 103","Thưa. Xa. Một âm là SỚ: Tờ điều trần dâng cho vua. Cũng viết: 疎."],["別","biệt","đao 18","Chia. Khác."],["對","đối","thốn 41","Thưa, đáp. Cân địch nhau. Hướng về."],["於","ư","phương 70","Ở tại. Với, đối với. Hơn. Một âm là Ô: Ôi (tiếng than thở)."],["當","đương","điền 102","Đang. Gánh lấy, nhận lấy việc. Nên. Hợp, xứng."],["相","tương","mục 109","Cùng nhau. Một âm là TƯỚNG: Coi. Giúp. Tướng mạo. Quan tể tướng."],["愛","ái","tâm 61","Thương, yêu."],["助","trợ","lực 19","Giúp đỡ."]]},{"n":10,"h":"祖先","t":"Tổ tiên","w":[["木","mộc","mộc 75","Cây. Gỗ."],["必","tất","tâm 61","Ắt hẳn."],["本","bổn","mộc 75","Gốc cây. Cội rễ. Vốn. Cũng đọc là BẢN."],["水","thủy","thủy 85","Nước."],["源","nguyên","thủy 85","Nguồn nước."],["苟","cẩu","thảo 140","Không cẩn thận. Tạm. Nếu."],["無","vô","hỏa 86","Không."],["則","tắc","đao 18","Phép tắc. Thì."],["何","hà","nhân 9","Sao. Đâu. Nào."],["而","nhi","nhi 126","Mà."],["來","lai","nhân 9","Lại, đến. Về sau."],["追","truy","sước 162","Đuổi theo. Tìm việc đã qua."],["念","niệm","tâm 61","Nghĩ, nhớ. Đọc."],["功","công","lực 19","Việc. Công lao. Công hiệu."],["德","đức","xích 60","Đạo lý làm người. Điều lành. Ơn."],["奉","phụng","đại 37","Vâng mệnh người trên. Hiến dâng. Hầu hạ. Tôn sùng."],["祀","tự","kỳ 113","Tế. Năm."]]},{"n":11,"h":"我家","t":"Ngã gia","w":[["巷","hạng","kỷ 49","Ngõ, hẻm."],["短","đoản","thỉ 111","Ngắn. Điều kém. Điều lầm lỗi."],["牆","tường","tường 90","Tường xây bằng gạch."],["向","hướng","khẩu 30","Quay về, ngoảnh về. Sắp."],["南","nam","thập 24","Phương nam."],["開","khai","môn 169","Mở. Nở ra."],["門","môn","môn 169","Cửa. Gia tộc. Tông phái."],["客","khách","miên 40","Người khách."],["堂","đường","thổ 32","Nhà chính."],["前","tiền","đao 18","Trước."],["書","thư","viết 73","Sách. Chữ. Thư tín. Ghi chép, viết."],["齋","trai","tề 210","Phòng học. Ăn chay."],["臥","ngọa","thần 131","Nằm."],["室","thất","miên 40","Nhà ở."],["全","toàn","nhân 9","Trọn vẹn. Tất cả."],["此","thử","chỉ 77","Này. Cái này."],["屋","ốc","thi 44","Nhà ở."],["至","chí","chí 133","Đến. Rất."],["迎","nghinh","sước 162","Đón."]]},{"n":12,"h":"家畜","t":"Gia súc","w":[["畜","súc","điền 102","Thú nuôi trong nhà."],["性","tính","tâm 61","Tính, bẩm chất của người hoặc của vật."],["馴","tuần","mã 187","Quen, lành. Ngựa tập đã thuần theo như ý người."],["任","nhiệm","nhân 9","Gánh vác. Chức vụ. Cũng đọc là NHẬM."],["勞","lao","lực 19","Nhọc. Công lao."],["力","lực","lực 19","Sức mạnh."],["供","cung","nhân 9","Bày tỏ. Tự nhận. Cấp cho."],["品","phẩm","khẩu 30","Nhiều thứ. Bậc quan. Tư cách."],["牛","ngưu","ngưu 93","Con bò."],["耕","canh","lỗi 127","Cày ruộng."],["田","điền","điền 102","Ruộng."],["馬","mã","mã 187","Con ngựa."],["挽","vãn","thủ 64","Kéo."],["車","xa","xa 159","Cái xe."],["犬","khuyển","khuyển 94","Con chó."],["守","thủ","miên 40","Giữ."],["戶","hộ","hộ 63","Cửa một cánh."],["貓","miêu","trĩ 153","Con mèo."],["捕","bộ","thủ 64","Bắt."],["鼠","thử","thử 208","Con chuột."],["雄","hùng","chuy 172","Con đực. Mạnh."],["雞","kê","chuy 172","Con gà. Cũng viết: 鷄."],["鳴","minh","điểu 196","Chim kêu. Kêu."],["明","minh","nhật 72","Sáng. Sáng suốt."],["雌","thư","chuy 172","Con mái (loài có cánh)."],["卵","noãn","tiết 26","Cái trứng."],["羊","dương","dương 123","Con dê."],["豕","thỉ","thỉ 152","Con lợn."],["肉","nhục","nhục 130","Thịt."],["皆","giai","bạch 106","Đều, cùng."]]},{"n":13,"h":"開學日","t":"Khai học nhật","w":[["日","nhật","nhật 72","Mặt trời. Ngày."],["今","kim","nhân 9","Nay, hiện nay."],["校","hiệu","mộc 75","Trường học."],["習","tập","vũ 124","Chim mới học bay. Học rồi đem thực hành. Quen."],["讀","độc","ngôn 149","Đọc."],["寫","tả","miên 40","Viết chữ. Bày tỏ ra."],["完","hoàn","miên 40","Đầy đủ. Xong."],["放","phóng","phốc 66","Buông, thả. Phát ra. Một âm là PHỎNG: Bắt chước. Nương theo."],["回","hồi","vi 31","Trở về. Quanh co. Hồi (một thiên tiểu thuyết)."],["孝","hiếu","tử 39","Thảo (con thờ cha mẹ hết lòng)."],["敬","kính","phốc 66","Tôn trọng."]]},{"n":14,"h":"讀書","t":"Độc thư","w":[["各","các","khẩu 30","Mỗi cái, mỗi người. Các."],["買","mãi","bối 154","Mua."],["新","tân","cân 69","Mới."],["冊","sách","quynh 13","Quyển sách."],["紙","chỉ","mịch 120","Giấy."],["墨","mặc","thổ 32","Mực."],["黑","hắc","hắc 203","Màu đen."],["講","giảng","ngôn 149","Giảng giải (nói cho người ta hiểu rõ nghĩa)."],["字","tự","tử 39","Chữ."],["音","âm","âm 180","Tiếng."],["解","giải","giác 148","Giảng cho rõ."],["義","nghĩa","dương 123","Lẽ phải chăng. Ý nghĩa."],["乃","nãi","phiệt 4","Là. Bèn."],["益","ích","mãnh 108","Thêm lên. Lợi ích."],["成","thành","qua 62","Nên việc. Xong."],["也","dã","ất 5","Vậy."]]},{"n":15,"h":"紙筆談話","t":"Chỉ bút đàm thoại","w":[["筆","bút","trúc 118","Cái bút. Biên chép."],["談","đàm","ngôn 149","Bàn bạc, nói chuyện với nhau."],["話","thoại","ngôn 149","Lời nói. Nói chuyện."],["謂","vị","ngôn 149","Bảo. Gọi là."],["曰","viết","viết 73","Rằng. Nói rằng. Là, gọi là."],["彼","bỉ","xích 60","Kia, bên kia. Người kia, cái kia."],["爭","tranh","trảo 87","Tranh giành. Cãi cọ."],["決","quyết","băng 15","Khơi thông dòng sông. Vỡ đê. Giết tù. Quyết đoán. Phán xét. Cũng viết: 决."]]},{"n":16,"h":"紙筆談話（續）","t":"Chỉ bút đàm thoại (tục)","w":[["續","tục","mịch 120","Nối liền."],["君","quân","khẩu 30","Vua. Tiếng gọi người khác có ý tôn kính."],["然","nhiên","hỏa 86","Đốt. Nhưng. Phải. Như thế."],["敢","cảm","phốc 66","Bạo dạn. Dám."],["吾","ngô","khẩu 30","Ta, tiếng tự xưng."],["等","đẳng","trúc 118","Thứ bậc. Bằng nhau. Bọn, lũ."],["互","hỗ","nhị 7","Lẫn nhau."],["敗","bại","phốc 66","Hư, hỏng. Thua."]]},{"n":17,"h":"自今日始","t":"Tự kim nhật thủy","w":[["始","thủy","nữ 38","Mới, trước. Bắt đầu."],["勉","miễn","lực 19","Gắng sức. Khuyên người gắng sức."],["諸","chư","ngôn 149","Các, chỉ số nhiều bất định."],["努","nỗ","lực 19","Gắng sức."],["即","tức","tiết 26","Tới. Gần. Tức là."],["勿","vật","bao 20","Chớ, đừng."],["尚","thượng","tiểu 42","Ngõ hầu. Còn. Chuộng. Chủ trì."],["須","tu","hiệt 181","Nên."],["知","tri","thỉ 111","Biết."],["再","tái","quynh 13","Hai lần. Lại."],["如","như","nữ 38","Giống như. Bằng. Ví như."],["蹉","tha","túc 157","Sai lầm. Ta quen đọc là SA."],["跎","đà","túc 157","SA ĐÀ: Vấp ngã. Vì hờ hững mà bỏ mất thì giờ."],["將","tương","thốn 41","Sắp, sẽ. Một âm là TƯỚNG: Tướng quân."],["永","vĩnh","thủy 85","Lâu dài, mãi mãi."],["就","tựu","uông 43","Việc nên, thành. Tới."],["矣","hĩ","thỉ 111","Vậy, rồi (trợ từ)."]]},{"n":18,"h":"同學親愛","t":"Đồng học thân ái","w":[["多","đa","tịch 36","Nhiều."],["齡","linh","xỉ 211","Tuổi."],["級","cấp","mịch 120","Bậc."],["高","cao","cao 189","Cao, trái với thấp."],["低","đê","nhân 9","Thấp. Cúi."],["但","đãn","nhân 9","Chỉ."],["操","thao","thủ 64","Cầm, giữ. Tập. Một âm là THÁO: Chí, tiết tháo."],["場","trường","thổ 32","Chỗ đất rộng rãi bằng phẳng. Chỗ nhiều người tụ họp."],["遊","du","sước 162","Chơi. Đi chơi. Đi xa."],["戲","hí","qua 62","Đùa bỡn. Làm trò."],["假","giả","nhân 9","Giả, không thực. Ví. Một âm là GIÁ: Nghỉ."],["久","cửu","phiệt 4","Lâu."],["重","trọng","lý 166","Nặng. Coi trọng. Tôn trọng. Chuộng. Một âm là TRÙNG: Lại. Nhiều lớp chồng chập với nhau."],["逢","phùng","sước 162","Gặp."],["愈","dũ","tâm 61","Hơn. Càng thêm. Lành bệnh."],["覺","giác","kiến 147","Biết. Tỉnh."]]},{"n":19,"h":"天地","t":"Thiên địa","w":[["天","thiên","đại 37","Trời. Ngày."],["地","địa","thổ 32","Đất."],["月","nguyệt","nguyệt 74","Mặt trăng. Tháng."],["星","tinh","nhật 72","Sao."],["雲","vân","vũ 173","Mây."],["落","lạc","thảo 140","Rụng, rơi xuống. Suy đồi."],["現","hiện","ngọc 96","Hiển hiện, rõ ràng."],["飛","phi","phi 183","Bay."],["風","phong","phong 182","Gió. Thói quen."],["吹","xuy","khẩu 30","Thổi."],["雨","vũ","vũ 173","Mưa."],["降","giáng","phụ 170","Từ trên rớt xuống. Một âm là HÀNG: Chịu phục tùng."],["古","cổ","khẩu 30","Ngày xưa. Xưa."],["看","khán","mục 109","Xem."],["火","hỏa","hỏa 86","Lửa."],["石","thạch","thạch 112","Đá."],["用","dụng","dụng 101","Dùng."],["存","tồn","tử 39","Còn."],["才","tài","thủ 64","Tài, làm việc giỏi."]]},{"n":20,"h":"禽獸","t":"Cầm thú","w":[["禽","cầm","nhựu 114","Loài chim."],["獸","thú","khuyển 94","Loài muông (loài có bốn chân)."],["屬","thuộc","thi 44","Thuộc về. Loài."],["渴","khát","thủy 85","Khát nước."],["營","dinh","hỏa 86","Làm. Chỗ quân lính ở. Cũng đọc là DOANH."],["巢","sào","xuyên 47","Tổ chim."],["避","tỵ","sước 162","Tránh đi."],["奇","kỳ","đại 37","Lạ."],["效","hiệu","phốc 66","Bắt chước."],["惟","duy","tâm 61","Chỉ."],["故","cố","phốc 66","Việc. Cớ, nguyên nhân. Cũ. Chết. Cho nên."],["識","thức","ngôn 149","Biết. Hiểu biết."],["終","chung","mịch 120","Cuối cùng. Sau. Hết."]]},{"n":21,"h":"魚","t":"Ngư","w":[["魚","ngư","ngư 195","Con cá."],["池","trì","thủy 85","Cái ao."],["游","du","thủy 85","Bơi trên mặt nước."],["泳","vịnh","thủy 85","Bơi giữa nước. Đi ngầm dưới đáy nước. Lặn."],["甚","thậm","cam 99","Rất, lắm."],["樂","nhạc","mộc 75","Thanh âm có tiết điệu dễ nghe như đàn, hát. Một âm là LẠC: Vui, thích."],["兒","nhi","nhân 10","Đứa trẻ, trẻ con."],["立","lập","lập 117","Đứng."],["畔","bạn","điền 102","Bờ."],["影","ảnh","sam 59","Bóng."],["底","để","nghiễm 53","Đáy."],["持","trì","thủ 64","Cầm."],["餅","bính","thực 184","Bánh."],["投","đầu","thủ 64","Ném."],["群","quần","dương 123","Đàn, bầy."],["已","dĩ","kỷ 49","Thôi."]]},{"n":22,"h":"山","t":"Sơn","w":[["山","sơn","sơn 46","Núi. (Cũng đọc SAN.)"],["或","hoặc","qua 62","Hoặc (tiếng tỏ ý không định). Có người (đại danh từ)."],["峰","phong","sơn 46","Ngọn núi."],["獨","độc","khuyển 94","Một mình, lẻ loi. Già mà không có con."],["聳","tủng","nhĩ 128","Cao vút."],["際","tế","phụ 170","Giao tiếp. Khoảng. Trong khoảng giao nhau."],["連","liên","sước 162","Liền nhau."],["里","lý","lý 166","Làng. Dặm đường."],["絕","tuyệt","mịch 120","Cắt đứt, dứt."],["草","thảo","thảo 140","Cỏ."],["金","kim","kim 167","Loài kim. Vàng."],["玉","ngọc","ngọc 96","Ngọc, thứ đá quý."],["煤","môi","hỏa 86","Than đá."],["鐵","thiết","kim 167","Sắt. Cũng viết: 鉄."],["產","sản","sinh 100","Sinh đẻ. Của cải."],["誠","thành","ngôn 149","Thành thực."],["窮","cùng","huyệt 116","Cuối hết."],["利","lợi","đao 18","Sắc. Lời. Lợi, ích."]]},{"n":23,"h":"水","t":"Thủy","w":[["洋","dương","thủy 85","Biển lớn."],["次","thứ","khiếm 76","Bậc dưới. Thứ bậc. Lần."],["海","hải","thủy 85","Biển."],["灣","loan","thủy 85","Nước chảy vòng. Chỗ nước biển chảy vào đất liền."],["陸","lục","phụ 170","Đất liền. Trên đất."],["泊","bạc","thủy 85","Ghé bến. Thuyền đậu. Cái hồ."],["舟","chu","chu 137","Thuyền."],["港","cảng","thủy 85","Cửa biển."],["瀦","trư","thủy 85","Nước đọng."],["湖","hồ","thủy 85","Cái hồ."],["流","lưu","thủy 85","Nước chảy. Dòng nước."],["通","thông","sước 162","Suốt qua. Truyền đạt. Khắp cả."],["江","giang","thủy 85","Sông lớn."],["河","hà","thủy 85","Sông lớn."],["間","gian","môn 169","Khoảng giữa. Một âm là GIÁN: Cách ra."],["溪","khê","thủy 85","Khe nước."],["澗","giản","thủy 85","Khe nước."]]},{"n":24,"h":"方向","t":"Phương hướng","w":[["方","phương","phương 70","Vuông. Phương hướng. Mới."],["東","đông","mộc 75","Phương đông."],["西","tây","á 146","Phương tây."],["北","bắc","tỷ 21","Phương bắc."],["沒","một","thủy 85","Chìm đắm. Chết, mất."],["升","thăng","thập 24","Cái thưng. Lên."],["視","thị","kiến 147","Nhìn, trông."],["辨","biện","tân 160","Phân biệt."]]},{"n":25,"h":"干支","t":"Can chi","w":[["干","can","can 51","Phạm. Cái mộc để đỡ. Mười can, như giáp, ất, bính..."],["支","chi","chi 65","Cầm giữ. Chia rẽ. Cấp cho. Mười hai chi, như tý, sửu, dần..."],["甲","giáp","điền 102","Can giáp, can thứ nhất trong 10 can. Áo giáp."],["乙","ất","ất 5","Can ất, can thứ hai trong 10 can."],["丙","bính","nhất 1","Can bính, can thứ ba trong 10 can."],["丁","đinh","nhất 1","Can đinh, can thứ tư trong 10 can. Người."],["戊","mậu","qua 62","Can mậu, can thứ năm trong 10 can."],["己","kỷ","kỷ 49","Can kỷ, can thứ sáu trong 10 can. Mình, đối lại với người."],["庚","canh","nghiễm 53","Can canh, can thứ bảy trong 10 can. Tuổi."],["辛","tân","tân 160","Can tân, can thứ tám trong 10 can. Cay."],["壬","nhâm","sĩ 33","Can nhâm, can thứ chín trong 10 can."],["癸","quý","bát 105","Can quý, can sau chót trong 10 can."],["稱","xưng","hòa 115","Gọi tên."],["丑","sửu","nhất 1","Chi sửu, chi thứ hai trong 12 chi."],["寅","dần","miên 40","Chi dần, chi thứ ba trong 12 chi."],["卯","mão","tiết 26","Chi mão, chi thứ tư trong 12 chi."],["辰","thìn","thần 161","Chi thìn, chi thứ năm trong 12 chi. Cũng đọc là THẦN: Ngày. Giờ. Lại được dùng thay chữ 時 và đọc là THỜI."],["巳","tỵ","kỷ 49","Chi tỵ, chi thứ sáu trong 12 chi."],["午","ngọ","thập 24","Chi ngọ, chi thứ bảy trong 12 chi."],["未","vị","mộc 75","Chi vị (mùi), chi thứ tám trong 12 chi. Chưa."],["申","thân","điền 102","Chi thân, chi thứ chín trong 12 chi."],["酉","dậu","dậu 164","Chi dậu, chi thứ mười trong 12 chi."],["戌","tuất","qua 62","Chi tuất, chi thứ mười một trong 12 chi."],["亥","hợi","đầu 8","Chi hợi, chi cuối cùng trong 12 chi."],["配","phối","dậu 164","Sánh đôi."],["名","danh","khẩu 30","Tên gọi."]]},{"n":26,"h":"曆法","t":"Lịch pháp","w":[["曆","lịch","nhật 72","Phép tính năm, tháng, ngày, giờ."],["法","pháp","thủy 85","Pháp luật, hình pháp. Phép."],["世","thế","nhất 1","Đời."],["界","giới","điền 102","Cõi. Giới hạn."],["論","luận","ngôn 149","Bàn bạc. Phê bình. Cũng đọc là LUÂN."],["都","đô","ấp 163","Khu vực lớn hơn ấp. Chỗ chính phủ trung ương đóng. Tóm cả."],["起","khởi","tẩu 156","Đứng dậy, ngồi dậy. Dấy lên, nổi lên. Dựng lên. Mở đầu, bắt đầu."],["陰","âm","phụ 170","Trái với dương. Người xưa dùng hai chữ âm dương để chỉ sự vật đối nhau, như: trời và đất, mặt trời và mặt trăng, ngày và đêm..."],["陽","dương","phụ 170","Trái với âm. Mặt trời."],["太","thái","đại 37","Rất. Thái âm: Mặt trăng. Thái dương: Mặt trời."],["繞","nhiễu","mịch 120","Vấn quanh, quấn. Xoay quanh, vòng quanh."],["球","cầu","ngọc 96","Quả tròn."],["週","chu","sước 162","Vòng quanh."],["單","đơn","khẩu 30","Đơn chiếc. Một mình. Tờ giấy ghi chép điều gì. Cũng đọc là ĐAN."],["位","vị","nhân 9","Ngôi. Chỗ của sự vật. Tiếng tôn xưng người."],["所","sở","hộ 63","Nơi, chốn. Tiếng chỉ sự vật (điều, việc, cái)."]]},{"n":27,"h":"四時","t":"Tứ thời","w":[["每","mỗi","vô 80","Mỗi một."],["春","xuân","nhật 72","Mùa xuân."],["夏","hạ","truy 35","Mùa hạ."],["秋","thu","hòa 115","Mùa thu."],["冬","đông","băng 15","Mùa đông."],["去","khứ","khư 28","Đi."],["氣","khí","khí 84","Hơi. Khí hậu."],["異","dị","điền 102","Khác nhau."],["溫","ôn","thủy 85","Ấm."],["熱","nhiệt","hỏa 86","Nóng."],["涼","lương","thủy 85","Mát. Cũng viết: 凉."],["季","quý","tử 39","Cuối. Mùa (ba tháng gọi là một quý)."],["夜","dạ","tịch 36","Đêm."],["平","bình","can 51","Bằng phẳng. Đều."],["景","cảnh","nhật 72","Hình sắc có thể nhìn xem, như cảnh vật."],["隨","tùy","phụ 170","Theo. Thuận theo."],["變","biến","ngôn 149","Biến đổi."],["易","dịch","nhật 72","Biến đổi. Một âm là DỊ: Dễ."]]},{"n":28,"h":"花","t":"Hoa","w":[["花","hoa","thảo 140","Bông hoa."],["園","viên","vi 31","Vườn."],["種","chủng","hòa 115","Giống. Trồng."],["桃","đào","mộc 75","Cây đào."],["蓮","liên","thảo 140","Hoa sen."],["菊","cúc","thảo 140","Cây cúc."],["梅","mai","mộc 75","Cây mai."],["紅","hồng","mịch 120","Màu đỏ nhạt."],["黃","hoàng","hoàng 201","Màu vàng."],["顏","nhan","hiệt 181","Dáng mặt."],["盛","thịnh","mãnh 108","Nhiều. Lớn. Rất."],["蜂","phong","trùng 142","Con ong."],["蝶","điệp","trùng 142","Con bướm."],["交","giao","đầu 8","Qua lại với nhau. Nộp cho. Trước sau tiếp nhau."],["折","chiết","thủ 64","Bẻ gẫy."],["枝","chi","mộc 75","Cành cây."],["插","tháp","thủ 64","Cắm vào. Cũng đọc là TRÁP."],["瓶","bình","ngõa 98","Cái bình, cái lọ."],["置","trí","võng 122","Đặt, để."],["案","án","mộc 75","Cái bàn."],["香","hương","hương 186","Mùi thơm."]]},{"n":29,"h":"器具","t":"Khí cụ","w":[["器","khí","khẩu 30","Đồ dùng."],["具","cụ","bát 12","Đầy đủ. Đồ đạc."],["實","thực","miên 40","Đầy đủ. Thành thật. Trái cây. Cũng viết: 実."],["鳥","điểu","điểu 196","Loài chim."],["皮","bì","bì 107","Da."],["給","cấp","mịch 120","Cung cấp. Cho. Thêm cho đầy đủ."],["焉","yên","hỏa 86","Vậy (chữ dùng ở cuối câu để dứt lời). Ở đó. Sao. Đâu."],["漸","tiệm","thủy 85","Dần dần."],["既","ký","vô 71","Đã. Đã xong."],["冶","dã","băng 15","Nấu đúc kim khí."],["繼","kế","mịch 120","Tiếp nối. Nối theo."],["精","tinh","mễ 119","Giã gạo cho trắng. Vật gì đã lọc bỏ hết chất xấu. Sắc sảo. Chuyên nhất. Tâm thần."],["文","văn","văn 67","Văn vẻ. Chữ viết. Lời văn. Tiếng chỉ chung thi, thư, lễ, nhạc, chế độ. Đẹp."],["化","hóa","tỷ 21","Biến đổi."],["進","tiến","sước 162","Bước tới. Tiến lên."]]},{"n":30,"h":"職業","t":"Chức nghiệp","w":[["職","chức","nhĩ 128","Việc về phần mình làm."],["業","nghiệp","mộc 75","Công việc làm. Nghề làm ăn."],["設","thiết","ngôn 149","Đặt, bày. Ví thử, giả thử."],["竟","cánh","lập 117","Trọn, hết thảy. Xong. Cuối cùng."],["逸","dật","sước 162","Lầm lỗi. Ở ẩn. An vui. Buông thả."],["忽","hốt","tâm 61","Không để ý đến; sao nhãng. Chợt, thình lình."],["謀","mưu","ngôn 149","Toan tính. Mưu kế."],["欲","dục","khiếm 76","Tham muốn. Mong muốn."],["計","kế","ngôn 149","Tính toán."],["圖","đồ","vi 31","Hình vẽ. Địa đồ. Mưu toan."],["技","kỹ","thủ 64","Nghề. Tài năng."],["貧","bần","bối 154","Nghèo."],["苦","khổ","thảo 140","Đắng. Khốn khổ."],["憂","ưu","tâm 61","Lo, buồn. Tật bệnh. Có tang."],["藝","nghệ","thảo 140","Tài năng. Học vấn, kỹ thuật đều gọi là nghệ."],["榮","vinh","mộc 75","Tươi tốt. Vẻ vang."]]},{"n":31,"h":"人貴於物","t":"Nhân quý ư vật","w":[["貴","quý","bối 154","Sang. Đắt (giá cao). Quý trọng."],["他","tha","nhân 9","Khác. Nó, người ấy (ngôi thứ ba)."],["動","động","lực 19","Chuyển biến. Hoạt động. Cảm động."],["骨","cốt","cốt 188","Xương."],["死","tử","ngạt 78","Chết."],["慧","tuệ","tâm 61","Trí sáng láng."],["役","dịch","xích 60","Việc. Sai khiến."],["只","chỉ","khẩu 30","Chỉ."],["良","lương","cấn 138","Lành. Tốt. Giỏi."],["志","chí","tâm 61","Chí, nơi để tâm vào đấy. Ý riêng. Ghi chép."],["修","tu","nhân 9","Sửa đổi. Sửa sang."],["凡","phàm","kỷ 16","Gồm. Phàm (tiếng chỉ chung). Trần tục."],["乎","hồ","phiệt 4","Sao, chăng (nghi vấn trợ từ). Ôi (cảm thán trợ từ)."]]},{"n":32,"h":"智生於學說","t":"Trí sinh ư học thuyết","w":[["說","thuyết","ngôn 149","Nói rõ ra. Ngôn luận."],["琢","trác","ngọc 96","Sửa ngọc; mài giũa ngọc cho đẹp."],["鏡","kính","kim 167","Gương soi."],["拂","phất","thủ 64","Lau, quét."],["光","quang","nhân 10","Sáng. Vẻ vang."],["閱","duyệt","môn 169","Xem xét. Trải qua."],["歷","lịch","chỉ 77","Trải qua."],["增","tăng","thổ 32","Thêm."],["愚","ngu","tâm 61","Ngu dốt. Lời tự khiêm xưng."],["昔","tích","nhật 72","Xưa."],["孔","khổng","tử 39","Rất, lắm. Lỗ hổng. Thông suốt. Họ Khổng."],["嘗","thường","khẩu 30","Nếm. Thử xem. Từng."],["非","phi","phi 175","Trái, không phải. Chẳng phải. Lầm lỗi."],["儕","sài","nhân 9","Bọn, lũ."],["少","thiểu","tiểu 42","Ít. Một âm là THIẾU: Trẻ."],["願","nguyện","hiệt 181","Muốn, mong mỏi."],["受","thụ","hựu 29","Nhận lấy. Vâng chịu."],["昧","muội","nhật 72","Tối. Không hiểu việc."],["求","cầu","thủy 85","Tìm. Xin. Trách."],["夫","phu","đại 37","Đàn ông. Chồng. Một âm là PHÙ: Ôi. Này. Kia. Hết thảy."],["耶","da","nhĩ 128","Vậy sao, ư (biểu thị nghi vấn)."]]},{"n":33,"h":"養心說","t":"Dưỡng tâm thuyết","w":[["養","dưỡng","thực 184","Nuôi nấng."],["問","vấn","khẩu 30","Hỏi."],["道","đạo","sước 162","Đường. Lẽ nhất định ai cũng phải theo. Đạo giáo."],["孟","mạnh","tử 39","Lớn. Bắt đầu, mới. Họ Mạnh."],["莫","mạc","thảo 140","Chẳng ai, không gì. Chớ, đừng."],["善","thiện","khẩu 30","Tốt lành. Khéo, giỏi."],["寡","quả","miên 40","Ít. Góa chồng. Lời tự khiêm là ít đức."],["哉","tai","khẩu 30","Trợ từ biểu thị cảm thán, nghi vấn, phản cật."],["斯","tư","cân 69","Ấy, cái ấy. Xẻ đôi."],["形","hình","sam 59","Hình thể, hình dáng."],["詩","thi","ngôn 149","Thơ. Kinh Thi."],["酒","tửu","dậu 164","Rượu."],["玩","ngoạn","ngọc 96","Chơi đùa. Nghiền ngẫm. Quý báu."],["觀","quan","kiến 147","Xem. Xem xét. Ý thức. Một âm là QUÁN: Nhà của đạo sĩ ở."],["賞","thưởng","bối 154","Ban thưởng cho người có công. Thưởng thức."],["閉","bế","môn 169","Đóng cửa."],["靜","tĩnh","thanh 174","Yên lặng, trái với chữ động."],["坐","tọa","thổ 32","Ngồi."],["枯","khô","mộc 75","Khô héo."]]},{"n":34,"h":"人體宜勞動說","t":"Nhân thể nghi lao động thuyết","w":[["過","quá","sước 162","Vượt qua. Hơn. Lỗi, việc làm trái lẽ. Đã qua."],["筋","cân","trúc 118","Gân. Bắp thịt."],["懈","giải","tâm 61","Lười biếng."],["弛","thỉ","cung 57","Buông dây cung. Buông ra."],["晝","trú","nhật 72","Ban ngày."],["舍","xá","thiệt 135","Quán trọ. Nhà ở. Tiếng để gọi người thân hàng dưới mình. Nghỉ. Một âm là XẢ: Bỏ. Thôi, ngừng."],["腐","hủ","nhục 130","Thối nát."],["樞","xu","mộc 75","Bản lề cửa."],["旋","tuyền","phương 70","Trở lại, quay lại. Cũng đọc TRIỀN."],["轉","chuyển","xa 159","Quay vòng. Chuyển vận. Truyền đi. Dời đi."],["蠹","đố","trùng 142","Con mọt."],["且","thả","nhất 1","Lại. Vả lại. Vừa."],["清","thanh","thủy 85","Trong. Sạch."],["運","vận","sước 162","Chuyển động. Dời đi."],["常","thường","cân 50","Lâu. Thường. Bình thường."],["富","phú","miên 40","Giàu."],["膏","cao","nhục 130","Mỡ. Đồ ăn béo ngậy."],["粱","lương","mễ 119","Lúa nếp."],["錦","cẩm","kim 167","Gấm."],["繡","tú","mịch 120","Thêu. Đủ cả năm màu."],["廈","hạ","nghiễm 53","Nhà ở. Cũng viết: 厦."],["僮","đồng","nhân 9","Đứa nhỏ giúp việc."],["僕","bộc","nhân 9","Đầy tớ."],["伺","tứ","nhân 9","Dò xét."],["候","hậu","nhân 9","Dò ngóng. Chờ chực. Khí hậu."],["呼","hô","khẩu 30","Thở ra. Gọi to. Kêu."],["應","ứng","tâm 61","Đáp lại. Ứng theo. Một âm là ƯNG: Nên."],["安","an","miên 40","Yên. Sao?"],["患","hoạn","tâm 61","Lo. Hoạn nạn. Tật bệnh."],["疾","tật","nạch 104","Ốm, bệnh. Lo khổ. Ghét giận."],["病","bệnh","nạch 104","Đau ốm. Làm hại. Giận. Lo buồn."]]},{"n":35,"h":"人體宜勞動說（續）","t":"Nhân thể nghi lao động thuyết (tục)","w":[["朝","triêu","nguyệt 74","Buổi sớm, sáng mai. Một âm là TRIỀU: Chầu, bầy tôi chầu vua. Triều đại."],["夕","tịch","tịch 36","Buổi tối. Đêm."],["經","kinh","mịch 120","Thường (đạo đức, phép tắc không thể đổi được). Sách. Sửa trị. Đường dọc. Qua, trải qua."],["務","vụ","lực 19","Việc. Chuyên, chăm."],["強","cường","cung 57","Mạnh. Một âm là CƯỠNG: Bắt ép. Gắng gượng. Cũng viết: 彊."],["健","kiện","nhân 9","Khỏe, mạnh."],["神","thần","kỳ 113","Thiên thần. Tinh thần."],["愉","du","tâm 61","Vui vẻ."],["快","khoái","tâm 61","Sướng, thích. Mau chóng."],["蓋","cái","thảo 140","Cái nắp. Lọng, dù. Đậy nắp. Che, trùm. Bởi vì."],["停","đình","nhân 9","Dừng lại."],["滯","trệ","thủy 85","Ứ, đọng lại. Không trôi chảy. Chậm trễ."],["血","huyết","huyết 143","Máu."],["液","dịch","thủy 85","Chất lỏng."],["促","xúc","nhân 9","Thúc giục."],["發","phát","bát 105","Bắn ra. Phát ra."],["由","do","điền 102","Bởi, tự. Noi theo. Nguyên do."],["幸","hạnh","can 51","May. Vua yêu."],["福","phúc","kỳ 113","Việc tốt lành như giàu, yên lành, thọ."]]},{"n":36,"h":"教育","t":"Giáo dục","w":[["教","giáo","phốc 66","Dạy bảo. Tôn giáo. Một âm là GIAO: Sai khiến."],["育","dục","nhục 130","Nuôi nấng. Sinh."],["陶","đào","phụ 170","Đồ sành, đồ gốm. Làm đồ sành, đồ gốm. Giáo hóa."],["造","tạo","sước 162","Gây dựng. Làm ra."],["充","sung","nhân 10","Đầy. Làm cho đầy đủ."],["雖","tuy","chuy 172","Tuy là, dù."],["序","tự","nghiễm 53","Thứ tự. Bài tựa."],["第","đệ","trúc 118","Thứ đệ. Nhà cửa. Khoa đệ."],["步","bộ","chỉ 77","Đi bộ. Bước. Trình độ."],["廣","quảng","nghiễm 53","Rộng. Mở rộng."],["擴","khuếch","thủ 64","Mở rộng. Cũng đọc là KHOÁCH."]]},{"n":37,"h":"青年","t":"Thanh niên","w":[["青","thanh","thanh 174","Màu xanh."],["最","tối","viết 73","Rất."],["代","đại","nhân 9","Thay thế. Đời. Thời đại."],["畏","úy","điền 102","Sợ."],["征","chinh","xích 60","Đi. Đem binh đánh kẻ có tội. Thu thuế."],["邁","mại","sước 162","Đi xa. Già."],["惜","tích","tâm 61","Tiếc."],["毋","vô","vô 80","Chớ, đừng."],["浪","lãng","thủy 85","Sóng. Phóng túng."],["費","phí","bối 154","Tiêu dùng. Hao tổn."]]},{"n":38,"h":"廢人","t":"Phế nhân","w":[["廢","phế","nghiễm 53","Bỏ đi. Vật không dùng được nữa."],["師","sư","cân 50","Thầy. Nhiều, đông đúc."],["司","ty","khẩu 30","Chủ, giữ một phần việc. Ty sở. Cũng đọc là TƯ."],["盲","manh","mục 109","Mắt không có con ngươi. Tối tăm."],["聾","lung","nhĩ 128","Điếc."],["啞","á","khẩu 30","Câm. Một âm là NHA. Nha nha: Tiếng quạ kêu."],["伸","thân","nhân 9","Duỗi ra."],["攣","luyên","thủ 64","Buộc liền với nhau. Một âm là LUYẾN: Co quắp lại."],["跛","bá","túc 157","Tật bán thân bất toại, bị bại, không đi được. Què."]]},{"n":39,"h":"廢人（續）","t":"Phế nhân (tục)","w":[["紀","kỷ","mịch 120","Gỡ mối tơ rối. Giềng mối. Mười hai năm là một kỷ. Ghi chép."],["臨","lâm","thần 131","Ở trên xem xuống. Đến. Đương lúc, kịp lúc."],["聞","văn","nhĩ 128","Nghe."],["達","đạt","sước 162","Suốt. Thông hiểu lý sự. Hiển đạt. Tiến đạt lên. Đến."],["意","ý","tâm 61","Điều trong lòng suy nghĩ, tư tưởng. Ức lượng."],["社","xã","kỳ 113","Chỗ tế thần đất. Đoàn thể nhiều người họp lại."],["會","hội","viết 73","Họp. Cơ quan nhiều người họp để làm việc."],["况","huống","nhị 7","Tục tự của chữ 況."],["況","huống","thủy 85","Nước lạnh. So sánh, ví. Phương chi, huống hồ. Cảnh huống."],["備","bị","nhân 9","Đủ. Dự sẵn."]]},{"n":40,"h":"說進取","t":"Thuyết tiến thủ","w":[["退","thoái","sước 162","Lui. Cũng đọc là THỐI."],["棄","khí","mộc 75","Bỏ. Quên."],["優","ưu","nhân 9","Nhiều. Tốt. Hơn."],["勝","thắng","lực 19","Được. Hơn."],["試","thí","ngôn 149","Thử. Thi."],["要","yếu","á 146","Thiết yếu. Muốn. Một âm là YÊU: Xin, cầu."],["深","thâm","thủy 85","Bề sâu. Sâu. Sâu kín. Lâu dài. Rất, lắm."],["研","nghiên","thạch 112","Nghiền nhỏ. Tìm xét đến cùng."],["究","cứu","huyệt 116","Cùng tận, cuối cùng. Xét tìm. Nghiền ngẫm."],["畫","họa","điền 102","Vẽ. Bức tranh. Một âm là HOẠCH: Vạch. Dừng lại. Kế hoạch. Nét chữ."]]},{"n":41,"h":"說進取（續）","t":"Thuyết tiến thủ (tục)","w":[["資","tư","bối 154","Của cải, vốn liếng. Cấp cho. Tính chất trời phú cho. Nhờ."],["阜","phụ","phụ 170","Núi đất (không có đá). To lớn. Thịnh vượng. Nhiều."],["殖","thực","ngạt 78","Sinh. Nảy nở. Sinh lợi."],["國","quốc","vi 31","Nước (có thổ địa, nhân dân và chủ quyền)."],["政","chính","phốc 66","Làm cho chính. Đặt ra phép tắc, luật lệnh cho kẻ dưới noi theo. Việc của nhà nước."],["治","trị","thủy 85","Sửa trị. Chữa bệnh."],["加","gia","lực 19","Thêm."],["組","tổ","mịch 120","Dây tơ. Nối liền lại, kết hợp lại."],["織","chức","mịch 120","Dệt vải."],["殆","đãi","ngạt 78","Nguy hiểm. Mỏi mệt. Sợ. Gần, thân gần."],["惡","ác","tâm 61","Ác, hung dữ. Xấu. Một âm là Ố: Ghét. Xấu hổ. Lại một âm là Ô: Sao? Ô!"],["果","quả","mộc 75","Quả, trái cây. Kiên quyết, không thay đổi. Kết cục của công việc."],["害","hại","miên 40","Hại, trái với lợi. Làm hại."]]},{"n":42,"h":"工與商孰重論","t":"Công dữ thương thục trọng luận","w":[["工","công","công 48","Người thợ. Khéo."],["商","thương","khẩu 30","Buôn bán."],["孰","thục","tử 39","Ai. Người nào. Vật gì."],["製","chế","y 145","Cắt thành áo mặc. Chế tạo, làm ra."],["貨","hóa","bối 154","Của cải. Phàm vật có thể đổi lấy tiền được đều gọi là hóa."],["財","tài","bối 154","Của cải."],["販","phiến","bối 154","Mua rẻ bán đắt, buôn bán."],["因","nhân","vi 31","Nương tựa. Duyên do của sự vật."],["濟","tế","thủy 85","Bến đò. Qua sông. Nên, xong. Thêm. Cứu giúp."],["輸","thâu","xa 159","Chuyên chở. Thua. Cũng đọc là DU."],["送","tống","sước 162","Đưa đi. Tiễn đi."],["待","đãi","xích 60","Đợi. Tiếp đãi."],["售","thụ","khẩu 30","Bán ra, bán đi."],["抑","ức","thủ 64","Đè nén, đè xuống. Hay là (tuyển trạch liên từ)."],["藏","tàng","thảo 140","Giấu. Chứa trữ."],["消","tiêu","thủy 85","Mất đi. Tan ra."],["誰","thùy","ngôn 149","Ai."],["關","quan","môn 169","Lấy then cài ngang cửa. Cửa ải. Sự vật dính dấp với nhau. Các bộ phận trong thân thể."],["係","hệ","nhân 9","Buộc lại. Liên quan."],["並","tịnh","nhất 1","Cùng, đều."]]},{"n":43,"h":"君子為義小人為利說","t":"Quân tử vị nghĩa tiểu nhân vị lợi thuyết","w":[["判","phán","đao 18","Chia. Phán quyết, quyết đoán."],["殊","thù","ngạt 78","Khác. Dứt. Rất, lắm."],["公","công","bát 12","Chung, trái với tư. Tước công. Ông."],["思","tư","tâm 61","Nghĩ. Lo. Nhớ. Một âm là TỨ: Ý tứ."],["私","tư","hòa 115","Riêng, trái với công."],["若","nhược","thảo 140","Như. Nếu. Mày."],["得","đắc","xích 60","Được. Có thể."]]},{"n":44,"h":"君子為義小人為利說（續）","t":"Quân tử vị nghĩa tiểu nhân vị lợi thuyết (tục)","w":[["循","tuần","xích 60","Noi theo, thuận theo."],["理","lý","ngọc 96","Sửa ngọc. Sửa trị. Đạo nghĩa. Lẽ."],["狥","tuẫn","khuyển 94","Theo, đem thân theo vật gì."],["盡","tận","mãnh 108","Hết."],["殉","tuẫn","ngạt 78","Chết theo. Theo."],["弗","phất","cung 57","Chẳng."],["芳","phương","thảo 140","Mùi thơm của cỏ. Đức hạnh, danh dự lưu truyền tiếng thơm."],["遺","di","sước 162","Bỏ sót, sót mất. Để lại cho người sau."],["臭","xú","tự 132","Mùi. Mùi thối. Tiếng xấu."]]},{"n":45,"h":"合群","t":"Hợp quần","w":[["合","hợp","khẩu 30","Góp lại. Họp nhau. Đúng."],["類","loại","hiệt 181","Loài, giống. Giống nhau."],["爪","trảo","trảo 87","Móng chân, móng tay."],["牙","nha","nha 92","Răng hàm. Răng. Nanh."],["虎","hổ","hô 141","Con cọp."],["豹","báo","trĩ 153","Con beo."],["膂","lữ","nhục 130","Xương sống. Lữ lực: Sức vóc."],["熊","hùng","hỏa 86","Con gấu."],["羆","bi","võng 122","Con bi, giống con gấu, nhưng to hơn."],["奔","bôn","đại 37","Chạy."],["麋","my","lộc 198","Con nai."],["鹿","lộc","lộc 198","Con hươu."],["騰","đằng","mã 187","Nhảy. Lên cao."],["燕","yến","hỏa 86","Chim én. Uống rượu. Một âm là YÊN: Nước Yên."],["雀","tước","chuy 172","Chim sẻ."],["卒","tốt","thập 24","Binh lính. Một âm là TUẤT: Cuối cùng, trọn, hết. Chết. Ta quen đọc là TỐT cả. Lại một âm là THỐT: Chợt, thình lình."],["團","đoàn","vi 31","Hình tròn. Nhiều người họp lại."],["固","cố","vi 31","Vững bền. Yên. Vốn đã."],["保","bảo","nhân 9","Gánh vác, gánh lấy trách nhiệm. Giữ gìn."],["云","vân","nhị 7","Nói rằng."],["矢","thỉ","thỉ 111","Tên bắn."],["難","nan","chuy 172","Khó. Một âm là NẠN: Tai nạn, khốn khổ."],["厚","hậu","hán 27","Dày, chiều dày (vật thể). Dày dặn, trọng hậu (đức hạnh, đãi ngộ). Lớn."]]},{"n":46,"h":"共和國","t":"Cộng hòa quốc","w":[["和","hòa","khẩu 30","Hòa, ăn nhịp với nhau. Bằng, đều. Vừa phải. Không tranh nhau. Một âm là HỌA: Đáp tiếng lại."],["民","dân","thị 83","Người trong nước hoặc trong một địa hạt."],["主","chủ","chủ 3","Người đứng đầu. Người chủ. Người cốt yếu trong việc gì. Chủ trương."],["切","thiết","đao 18","Cắt. Khắc vào. Cần kíp. Gần. Thiết thực. Nhất thiết: Tất cả, hết thảy."],["處","xử","hô 141","Ở. Ở nhà, trái với chữ xuất. Quyết đoán. Một âm là XỨ: Nơi, chỗ."],["勢","thế","lực 19","Quyền lực. Cơ hội. Hình trạng."],["選","tuyển","sước 162","Chọn lựa."],["舉","cử","cữu 134","Cất lên, giơ lên. Cử động. Tiến dẫn. Đều cả, toàn thể."],["總","tổng","mịch 120","Tụ họp lại. Đứng đầu, cầm đầu. Tất cả."],["統","thống","mịch 120","Mối tơ. Nối nhau không dứt. Hợp cả lại. Quản lý cả mọi việc."],["府","phủ","nghiễm 53","Chỗ chứa sách vở hoặc tiền của. Nhà ở. Một khu vực trong tỉnh, lớn hơn huyện."],["議","nghị","ngôn 149","Bàn bạc để quyết định."],["員","viên","khẩu 30","Người phụ trách làm một việc."],["權","quyền","mộc 75","Quyền hạn. Tạm thay."],["期","kỳ","nguyệt 74","Thời hạn định trước. Trông mong."],["限","hạn","phụ 170","Ranh giới nhất định không thể vượt qua."],["制","chế","đao 18","Phép định ra. Làm ra."],["專","chuyên","thốn 41","Làm việc gì chủ ý vào việc ấy. Tự tiện."],["擅","thiện","thủ 64","Tự chuyên. Giữ làm riêng của mình."],["弊","tệ","củng 55","Điều xấu."]]},{"n":47,"h":"論吾人對於社會之責任","t":"Luận ngô nhân đối ư xã hội chi trách nhiệm","w":[["責","trách","bối 154","Cầu xin. Hỏi lỗi. Phần việc phải làm mà cầu cho làm được."],["粟","túc","mễ 119","Thóc, lúa."],["稼","giá","hòa 115","Cấy lúa."],["布","bố","cân 50","Vải. Tiền tệ. Bày ra."],["帛","bạch","cân 50","Lụa."],["蠶","tàm","trùng 142","Con tằm. Chăn tằm."],["績","tích","mịch 120","Kéo gai thành sợi. Công nghiệp."],["徧","biến","xích 60","Khắp cả."],["致","trí","chí 133","Suy tìm đến chỗ cùng cực. Hết. Rất."],["賤","tiện","bối 154","Hèn. Khinh rẻ. Lời tự khiêm."],["皿","mãnh","mãnh 108","Đồ bát đĩa."],["硯","nghiên","thạch 112","Cái nghiên mực."],["兼","kiêm","bát 12","Gồm cả."],["箸","trứ","trúc 118","Đũa, dùng để ăn cơm. Ta quen đọc là TRỢ."]]},{"n":48,"h":"論吾人對於社會之責任（續）","t":"Luận ngô nhân đối ư xã hội chi trách nhiệm (tục)","w":[["士","sĩ","sĩ 33","Học trò. Người nghiên cứu việc học vấn. Chức quan đời xưa. Người."],["農","nông","thần 161","Nghề làm ruộng. Người làm ruộng."],["負","phụ","bối 154","Cậy vào. Vác trên lưng. Trái. Bội, quên. Thua."],["擔","đảm","thủ 64","Vác. Nhận lấy trách nhiệm."],["命","mệnh","khẩu 30","Sai khiến. Đạo. Mệnh trời. Tên. Gọi tên."],["孜","tư","tử 39","Siêng. Tư tư: Miệt mài."],["豈","khởi","đậu 151","Há (dùng để hỏi)."],["市","thị","cân 50","Chợ. Mua bán."],["徒","đồ","xích 60","Đi bộ. Lũ, bọn. Học trò. Không. Chỉ."],["箇","cá","trúc 118","Cái. Ấy. Cũng viết: 個."],["省","tỉnh","mục 109","Coi xét. Bớt đi. Tỉnh, một khu vực trong nước."]]},{"n":49,"h":"愛國","t":"Ái quốc","w":[["庇","tý","nghiễm 53","Che chở."],["遇","ngộ","sước 162","Gặp."],["濤","đào","thủy 85","Sóng cả."],["救","cứu","phốc 66","Giúp đỡ, cứu giúp."],["眾","chúng","mục 109","Đông, nhiều người. Cũng viết: 衆."],["託","thác","ngôn 149","Gởi. Nhờ người khác trông nom hộ. Mượn cớ."],["載","tái","xa 159","Chở. Đặt, bày. Ghi chép. Đầy. Thành, nên. Một âm là TẢI: Năm."],["休","hưu","nhân 9","Thôi. Nghỉ. Vui."],["顧","cố","hiệt 181","Trông lại, đoái trông. Xem xét. Nhớ nghĩ đến. Tới thăm."],["破","phá","thạch 112","Phá vỡ. Bổ ra."],["壞","hoại","thổ 32","Hư hỏng. Nát."],["鮮","tiên","ngư 195","Cá sống. Thịt tươi. Mới mẻ, tốt đẹp. Một âm là TIỂN: Ít."],["倖","hãnh","nhân 9","May mắn."],["諺","ngạn","ngôn 149","Lời nói đời xưa truyền lại."],["叛","bạn","hựu 29","Làm phản."],["猶","do","khuyển 94","Giống như. Còn."],["穴","huyệt","huyệt 116","Hang. Hố. Lỗ. Đào."]]},{"n":50,"h":"暑假送別諸生序","t":"Thử giá tống biệt chư sinh tự","w":[["暑","thử","nhật 72","Nắng, nóng."],["歲","tuế","chỉ 77","Năm. Tuổi."],["隙","khích","phụ 170","Kẽ tường, lỗ hổng trên tường."],["駒","câu","mã 187","Ngựa còn non, đương sức mạnh mẽ."],["度","độ","nghiễm 53","Pháp chế. Các đồ để đo dài ngắn. Qua."],["恍","hoảng","tâm 61","Lờ mờ. Vội vàng. Sợ sệt."],["曾","tằng","viết 73","Từng trải qua. Bèn. Một âm là TĂNG: Thêm."],["幾","ky","yêu 52","Nhỏ. Sẽ tới, gần. Một âm là KỶ: Mấy, bao nhiêu."],["倏","thúc","nhân 9","Rất mau. Thình lình. Thúc hốt: Nhanh chóng."],["半","bán","thập 24","Một nửa."],["欣","hân","khiếm 76","Vui mừng. Hân hân nhiên: Cách vui vẻ hớn hở."],["喜","hỉ","khẩu 30","Vui mừng. Việc tốt lành."],["歸","quy","chỉ 77","Về, trở về. Con gái về nhà chồng."],["余","dư","nhân 9","Ta, tôi."],["禁","cấm","kỳ 113","Không cho làm điều gì. Giam. Chỗ vua ở."],["附","phụ","phụ 170","Nhờ, nương cậy. Thêm vào. Gởi."],["贈","tặng","bối 154","Đem biếu. Phong chức cho người đã chết."],["止","chỉ","chỉ 77","Dừng lại. Thôi."],["境","cảnh","thổ 32","Bờ cõi. Chỗ. Cảnh ngộ."],["妨","phương","nữ 38","Hại. Ngại."],["抽","trừu","thủ 64","Kéo ra. Rút ra."],["酌","chước","dậu 164","Rót rượu. Uống rượu. Chọn điều hay mà làm."],["量","lượng","lý 166","Đồ đong (như cái đấu, cái hộc). Sức chứa được. Một âm là LƯƠNG: Cân xem nặng hay nhẹ, đo xem dài hay ngắn. Cân nhắc, liệu lường. Ta quen đọc là LƯỢNG cả."],["邦","bang","ấp 163","Nước."],["積","tích","hòa 115","Chứa. Lâu ngày."],["弱","nhược","cung 57","Yếu."],["慮","lự","tâm 61","Tính liệu. Lo."],["改","cải","phốc 66","Thay đổi."],["莘","sân","thảo 140","Dáng dài. Sân sân: Dáng đông, nhiều. Một âm là TÂN: Một thứ cây dùng làm thuốc."]]}]</script>
+<script id="sent" type="application/json">{"1": [["一，二，三，四，五，六，七，八，九，十。", "Một, hai, ba, bốn, năm, sáu, bảy, tám, chín, mười."], ["十一，十二，十三，十四，二十，三十，四十。", "Mười một, mười hai, mười ba, mười bốn, hai mươi, ba mươi, bốn mươi."], ["百，千，萬，億，兆，秭。", "Trăm, nghìn, vạn, ức, triệu, tỷ."]], "2": [["人體有三部份：首，身與四肢。", "Thân thể người ta có ba phần: đầu, mình và tay chân."], ["首在上，身居中，兩手在兩旁，兩足在下。", "Đầu ở trên, mình ở giữa, hai tay ở hai bên, hai chân ở dưới."]], "3": [["首中有腦，其外為面。", "Trong đầu có óc, bên ngoài là mặt."], ["面上有眉，目，鼻，口。", "Trên mặt có lông mày, mắt, mũi, miệng."], ["舌在口內，耳在兩旁。", "Lưỡi ở trong miệng, tai ở hai bên."], ["目以見。", "Mắt để thấy."], ["耳以聽。", "Tai để nghe."]], "4": [["口有唇，有齒。", "Miệng có môi, có răng."], ["唇在外，其色赤。", "Môi ở ngoài, màu đỏ."], ["齒在內，其色白。", "Răng ở trong, màu trắng."], ["飲食從口入，言語從口出。", "Đồ ăn uống do miệng vào, lời nói do miệng ra."]], "5": [["身分胸腹二部。", "Mình chia làm hai phần: ngực, bụng."], ["胸後為背。", "Sau ngực là lưng."], ["胸內有心，有肺。", "Trong ngực có tim, có phổi."], ["肺下為腹。", "Dưới phổi là bụng."], ["腹內有肝，胃與大小腸。", "Trong bụng có gan, dạ dày và ruột già, ruột non."]], "6": [["兩手兩足是為四肢。", "Hai tay hai chân ấy là tứ chi."], ["手有左手，右手。", "Tay có tay trái, tay phải."], ["左右手共十指。", "Tay trái, tay phải gồm mười ngón."], ["手能取物，能作事。", "Tay có thể lấy đồ vật, có thể làm việc."], ["足可行，亦可走。", "Chân có thể đi, cũng có thể chạy."]], "7": [["家庭有祖父，祖母，父母，兄弟及姊妹。", "Gia đình có ông bà, cha mẹ, anh em và chị em."], ["我母生子女四人。", "Mẹ ta sinh trai gái bốn người."], ["我先生為兄。", "Ta sinh trước là anh."], ["汝我是同父同母。", "Em với ta cùng cha cùng mẹ."]], "8": [["人初生時，飢不能自食，寒不能自衣。", "Người ta lúc mới sinh ra, đói không thể tự cho ăn, rét không thể tự mặc áo."], ["父母乳哺之，懷抱之。", "Cha mẹ cho bú mớm, ẵm bế trong lòng."], ["及年稍長，又使入學。", "Đến khi tuổi hơi lớn, lại cho đi học."], ["為子者不可忘其恩。", "Kẻ làm con không thể quên ơn cha mẹ."]], "9": [["伯，叔，舅，姑，姨是父母之兄弟，姊妹。", "Bác, chú, cậu, cô, dì là anh em, chị em của cha mẹ."], ["家族有內親，外戚，遠近，親疏之別。", "Họ hàng có họ nội, họ ngoại, kẻ họ xa, người họ gần khác nhau."], ["對於家族，當相親，相愛與相助。", "Đối với họ hàng, nên thân mật với nhau, thương yêu nhau và giúp đỡ nhau."]], "10": [["木必有本，水必有源，人必有祖先。", "Cây hẳn có gốc, nước hẳn có nguồn, người ta hẳn có tổ tiên."], ["苟無祖先則我身何自而來。", "Nếu không có tổ tiên thì thân ta từ đâu mà đến."], ["對於祖先，當追念其功德而奉祀之。", "Đối với tổ tiên, nên nhớ lại công đức của các ngài mà phụng thờ các ngài."]], "11": [["我家在巷中，四面短牆，向南開門。", "Nhà tôi ở trong hẻm, bốn mặt là tường ngắn, mở cửa ra hướng nam."], ["客堂在前，書齋在旁，臥室在後。", "Phòng khách ở phía trước, phòng sách ở bên cạnh, phòng ngủ ở đằng sau."], ["我全家同居於此屋中。", "Cả gia đình tôi cùng ở trong nhà ấy."], ["有客至，我出迎之。", "Có khách đến, tôi ra đón khách."]], "12": [["家畜性馴，可任勞力，供食品。", "Gia súc tính thuần, có thể chịu đựng được sự nhọc sức, cung cấp thực phẩm."], ["牛耕田。", "Bò cày ruộng."], ["馬挽車。", "Ngựa kéo xe."], ["犬守戶。", "Chó giữ nhà."], ["貓捕鼠。", "Mèo bắt chuột."], ["雄雞能鳴明，雌雞能生卵。", "Gà trống biết gáy sáng, gà mái có thể đẻ trứng."], ["羊豕肉皆可食。", "Thịt dê, heo đều ăn được."]], "13": [["今日上學。", "Hôm nay đi học."], ["我入校。", "Tôi vào trường."], ["先習讀，後習寫。", "Trước tập đọc, sau tập viết."], ["功課完，放學回家。", "Giờ học xong, tan học trở về nhà."], ["在家中，孝父母。", "Ở trong nhà, có hiếu với cha mẹ."], ["入學校，敬先生。", "Vào trường học, kính trọng thầy."], ["父母愛我，先生亦愛我。", "Cha mẹ yêu tôi, thầy giáo cũng yêu tôi."]], "14": [["兄弟二人同上學。", "Hai anh em cùng đi học."], ["各買新書一冊。", "Mỗi người mua một cuốn sách mới."], ["紙色白，墨色黑。", "Giấy màu trắng, mực màu đen."], ["先生講書。", "Thầy giảng bài."], ["先讀字音，後解字義。", "Trước đọc âm (chữ), sau giảng nghĩa (chữ)."], ["是書乃有益之書，人不讀書，不能成人也。", "Sách ấy là sách có ích. Người không đọc sách, không thể nên người."]], "15": [["筆謂紙曰：「汝無我，不能寫字，我之功為大」。", "Bút bảo giấy rằng: «Mày không có tao, không thể viết chữ, công của tao lớn»."], ["紙亦謂筆曰：「汝無我，不能寫字，我之功為大」。", "Giấy cũng bảo bút rằng: «Mày không có tao, không thể viết chữ, công của tao lớn»."], ["彼此相爭不決。", "Hai bên cãi nhau không ngã ngũ."]], "16": [["墨在旁謂之曰：「二君無我，亦不能寫字，然我不敢自居功。", "Mực ở bên cạnh bảo cả hai rằng: «Hai anh không có tôi, cũng không thể viết chữ, nhưng tôi chẳng dám tự chiếm công."], ["吾等能互助，則事成，而皆有功。", "Chúng ta biết giúp đỡ lẫn nhau thì việc nên, mà đều có công."], ["不能互助，則事敗，而皆無功。", "Không biết giúp đỡ lẫn nhau thì việc hỏng, mà đều không có công."], ["何必相爭。」", "Cần gì cãi nhau?»"]], "17": [["開學之第一日，先生勉學生曰：「諸生努力讀書，即自今日始。", "Ngày đầu vào học, thầy khuyên học sinh rằng: «Các trò nên cố gắng học hành (đọc sách), bắt đầu ngay từ hôm nay."], ["勿謂今日之後，尚有明日。", "Đừng bảo sau ngày hôm nay còn có ngày mai."], ["須知明日之後，再有明日。", "Nên biết sau ngày mai, lại có ngày mai."], ["苟日日如此蹉跎，將永無成就矣。」", "Nếu ngày ngày lần lữa như thế, sẽ không bao giờ thành tựu được»."]], "18": [["同學多人，年齡有大小，學級有高低，但知相親愛，無分此與彼。", "Bạn đồng học nhiều người, tuổi tác có lớn nhỏ, bậc học có cao thấp, chỉ biết thân yêu nhau, không phân biệt kẻ này với người khác."], ["課堂中，同讀書。", "Trong phòng học, cùng học hành (đọc sách)."], ["操場上，同遊戲。", "Trên sân tập, cùng chơi đùa."], ["放假後，久不相見。", "Sau khi bãi trường, đã lâu không thấy nhau."], ["今日重逢，愈覺親愛。", "Hôm nay gặp lại, càng thấy thân yêu."]], "19": [["天上有日，月，星，雲。", "Trên trời có mặt trời, mặt trăng, sao, mây."], ["日出，月落。", "Mặt trời mọc, mặt trăng lặn."], ["星現，雲飛。", "Sao hiện, mây bay."], ["風吹，雨降。", "Gió thổi, mưa sa."], ["古者看之而耕作。", "Người xưa xem đó mà làm ruộng."], ["地上有水，火，木，石，人用之以生存。", "Trên mặt đất có nước, lửa, cây, đá. Người dùng các thứ ấy để sống còn."], ["天，地，人為三才也。", "Trời, đất, người là ba ngôi."]], "20": [["禽獸之屬，飢知食，渴知飲。", "Loài chim muông đói biết ăn, khát biết uống."], ["又能營巢以避風雨。", "Lại có thể làm tổ để tránh gió mưa."], ["其奇者能效人言。", "Những loài kỳ lạ có thể bắt chước tiếng người nói."], ["惟不能讀書，故其知識終不如人。", "Chỉ không biết đọc sách, nên sự hiểu biết của chúng rốt cuộc không bằng người."]], "21": [["魚水族之一也。", "Cá là một trong các loài sống ở nước."], ["池中之魚游泳甚樂。", "Cá trong ao bơi lội rất vui."], ["一兒立池畔。", "Một đứa trẻ đứng bên bờ ao."], ["魚見人影，游入水底。", "Cá thấy bóng người, bơi vào đáy nước."], ["兒持餅投水面。", "Đứa trẻ cầm bánh ném xuống mặt nước."], ["群魚皆出，爭食不已。", "Bầy cá đều bơi ra tranh nhau ăn không thôi."]], "22": [["地面有山，或一峰獨立，聳入雲際。", "Trên mặt đất có núi, hoặc một ngọn đứng riêng, cao vút vào trong mây;"], ["或數峰相連，千里不絕。", "hoặc mấy ngọn liền nhau, nghìn dặm không dứt."], ["山之大者，草木生之，禽獸居之。", "Những núi lớn có cỏ cây mọc, chim muông ở."], ["而金，玉，煤，鐵之屬又產於其中。", "Các loài vàng, ngọc, than, sắt cũng sinh ra ở trong đó."], ["誠無窮之利也。", "Thật lợi ích vô cùng."]], "23": [["地面之水，大者曰洋，其次曰海。", "Nước trên mặt đất, lớn gọi là dương (biển lớn), nhỏ hơn gọi là hải (biển)."], ["海水灣入陸地，可以泊舟者曰港。", "Chỗ nước biển chảy vào đất liền, có thể đậu thuyền được là cửa biển."], ["大陸之上有低地瀦水者曰湖，其小者曰池。", "Trên mặt đại lục, có chỗ đất thấp đọng nước là hồ, chỗ nhỏ là ao."], ["流通地面之水為江河。", "Giòng nước lưu thông trên mặt đất là giang, hà (sông lớn)."], ["在山間者為溪澗。", "Giòng nước ở trong núi là khê, giản (khe)."]], "24": [["東，西，南，北，四方也。", "Đông, tây, nam, bắc là bốn phương."], ["日出於東，沒於西。", "Mặt trời mọc ở phương đông, lặn ở phương tây."], ["日初升，我立於門前，面向日，是為東方。", "Mặt trời mới lên, tôi đứng trước cửa, mặt hướng về mặt trời, ấy là phương đông."], ["背後為西，右手為南，左手為北。", "Sau lưng là phương tây, tay phải là phương nam, tay trái là phương bắc."], ["故視日之出沒可以辨四方也。", "Vì vậy, trông mặt trời mọc và lặn có thể phân biệt bốn phương."]], "25": [["甲，乙，丙，丁，戊，己，庚，辛，壬，癸為十干，亦稱天干。", "Giáp, ất, bính, đinh, mậu, kỷ, canh, tân, nhâm, quý là mười can, cũng gọi là thiên can."], ["子，丑，寅，卯，辰，巳，午，未，申，酉，戌，亥為十二支，亦稱地支。", "Tý, sửu, dần, mão, thìn, tỵ, ngọ, vị, thân, dậu, tuất, hợi là 12 chi, cũng gọi là địa chi."], ["古人以干支相配為年，月，日，時之名。", "Người xưa lấy can hợp với chi làm tên của năm, tháng, ngày, giờ."]], "26": [["世界曆法，無論何地，大都起源於月，即大都先有陰曆，而後有陽曆。", "Phép đặt lịch trên thế giới, bất luận xứ nào, đều bắt đầu bằng tháng, tức là đều có âm lịch trước, rồi sau mới có dương lịch."], ["陰曆以太陰繞地球一週為單位，所謂月是也。", "Âm lịch lấy mặt trăng quay quanh quả đất một vòng làm đơn vị, gọi là tháng."], ["陽曆以地球繞太陽一週為單位，所謂年是也。", "Dương lịch lấy quả đất quay quanh mặt trời một vòng làm đơn vị, gọi là năm."]], "27": [["每年有四時曰春，夏，秋，冬。", "Mỗi năm có bốn mùa là xuân, hạ, thu, đông."], ["春去夏來，夏去秋來，秋去冬來，天氣各異。", "Xuân đi hạ đến, hạ đi thu đến, thu đi đông đến, khí trời mỗi mùa khác nhau."], ["春溫，夏熱，秋涼，冬寒。", "Xuân ấm, hạ nóng, thu mát, đông lạnh."], ["夏日長，冬日短。", "Ngày mùa hạ dài, ngày mùa đông ngắn."], ["春秋兩季日夜平分。", "Hai mùa xuân, thu, ngày đêm bằng nhau."], ["風景亦隨時而變易。", "Phong cảnh cũng tùy mùa mà biến đổi."]], "28": [["園中種花。", "Trong vườn trồng hoa."], ["春有桃花，夏有蓮花，秋有菊花，冬有梅花。", "Mùa xuân có hoa đào, mùa hè có hoa sen, mùa thu có hoa cúc, mùa đông có hoa mai."], ["桃花紅，蓮花白，梅花黃。", "Hoa đào màu đỏ, hoa sen màu trắng, hoa mai màu vàng."], ["菊有多種，顏色不同。", "Hoa cúc có nhiều giống, màu sắc không giống nhau."], ["百花盛開，蜂蝶交來。", "Trăm hoa nở rộ, ong bướm tấp nập đến."], ["我折兩枝，插瓶中，置案上。", "Tôi bẻ hai cành, cắm vào trong bình, đặt trên bàn."], ["瓶中花香時時入鼻。", "Mùi thơm của hoa trong bình luôn luôn đưa vào mũi."]], "29": [["人之初生，取草木之花實，鳥獸之皮肉以供衣食，其日用器物多取給於石焉。", "Buổi đầu người ta lấy hoa quả của cỏ cây, da thịt của chim muông để cung cấp đồ mặc, thức ăn; đồ vật dùng hằng ngày của họ phần nhiều lấy ở đá."], ["及後，人智漸開，既知冶金之法。", "Về sau, trí tuệ con người dần dần mở mang, đã biết cách đúc các loài kim."], ["始則用銅，繼則用鐵，器用日精而文化以進。", "Lúc đầu thì dùng đồng, tiếp theo thì dùng sắt, đồ dùng ngày càng tinh xảo mà văn hoá tiến bộ."]], "30": [["人生於世，當有職業。", "Người ta sống ở đời, phải có chức nghiệp."], ["設竟長日逸遊，忽忽無事，何以謀生，何以自立。", "Nếu cứ suốt ngày rong chơi, lơ lơ không có công việc, thì lấy gì mưu sinh, lấy gì tự lập?"], ["欲謀生計，必有職業。", "Muốn lo toan việc làm ăn, phải có chức nghiệp."], ["欲圖職業，必有技能。", "Muốn lo toan chức nghiệp, phải có tài nghề."], ["有技能則無貧苦之憂，故曰：「一藝精，一身榮。」", "Có tài nghề thì không phải lo nghèo khổ, cho nên có lời nói rằng: «Tinh một nghề thì đủ sung sướng thân mình»."]], "31": [["人異於他動物。", "Người khác với các động vật khác."], ["人不但有身體，骨肉，能飲食，生死，而又有智慧，所以人能役使萬物。", "Người chẳng những có thân thể, xương thịt, có thể ăn uống, sống chết, mà lại có trí khôn nữa, vì thế người có thể sai khiến được muôn loài."], ["他動物無智慧，只有良知，故為人所役使。", "Các động vật khác không có trí khôn, chỉ có lương tri, cho nên bị người sai khiến."], ["人又知立志修身。", "Người lại biết lập chí, tu thân."], ["他物不然。", "Các vật khác không thế."], ["凡為人者可不知自重乎。", "Phàm làm người lại chẳng biết tự trọng sao?"]], "32": [["玉不琢則無色，鏡不拂則無光，人不學則無智。", "Ngọc không giũa thì không rực rỡ, gương không lau thì không trong sáng, người không học thì không có trí thức."], ["故無論何人，欲開其智，皆不可以無學。", "Cho nên bất luận người nào, muốn mở mang trí tuệ, đều không thể không học."], ["學也者，可以長閱歷，增智識，化愚為明。", "Sự học có thể mở rộng duyệt lịch, tăng thêm trí thức, biến ngu dốt thành sáng suốt."], ["昔孔子嘗曰：「我非生而知之者。」", "Xưa, Khổng-tử từng nói: «Chẳng phải ta sinh ra là tự nhiên hiểu biết»."], ["吾儕少年，苟不願受愚昧之名，何不力求夫學耶。", "Thiếu niên chúng ta, nếu không muốn chịu tiếng ngu muội, sao chẳng chăm lo cầu học?"]], "33": [["學問之道無他，求其放心而已。", "Cái đạo học vấn không phải là gì khác, chỉ cốt tìm lại cái tâm đã buông thả mà thôi."], ["故孟子曰：「養心莫善於寡欲。」", "Vì thế, Mạnh-tử nói: «Dưỡng tâm không gì hay hơn ít ham muốn»."], ["誠哉斯言也。", "Lời nói ấy đúng thay!"], ["養心之道有二：曰有形之養心，曰無形之養心。", "Dưỡng tâm có hai cách là dưỡng tâm hữu hình và dưỡng tâm vô hình."], ["流連乎詩酒風月，遊山玩水，觀賞花木，此有形之養心也。", "Vui cùng thơ rượu gió trăng, dạo chơi non nước, ngắm xem hoa cỏ cây cối, ấy là dưỡng tâm hữu hình."], ["閉目靜坐，心如枯木，此無形之養心也。", "Nhắm mắt ngồi yên, lòng như cây khô, ấy là dưỡng tâm vô hình."]], "34": [["人體不可過靜，過靜則筋骨懈弛。", "Thân thể người ta không nên quá tĩnh, quá tĩnh thì gân cốt nhắc nhớn, lỏng lẻo."], ["觀於水之流也，晝夜不舍，無或腐者。", "Hãy xem dòng nước chảy, ngày đêm chẳng ngừng, không gì thối nát;"], ["戶樞也，旋轉不已，無或蠹者。", "cánh cửa có bản lề, xoay chuyển không thôi, chẳng sinh ra mọt."], ["且水以流而愈清，樞以用而如新。", "Vả lại, dòng nước nhờ chảy mà càng trong, lề cửa nhờ dùng mà như mới."], ["此皆運動之功也。", "Ấy đều là công hiệu của sự vận động vậy."], ["惟人亦然。", "Người ta cũng thế."], ["常見富人食則膏粱，衣則錦繡，居則高堂大廈，僮僕伺候左右，一呼百應，安逸甚矣，然其體常患疾病。", "Thường thấy những kẻ giàu có, ăn thì cao lương, mặc thì gấm đẹp, ở thì nhà cao cửa rộng, kẻ hầu người hạ chầu chực tả hữu, gọi một tiếng thì cả trăm tiếng dạ, yên vui thong thả quá chừng, nhưng thân thể thường mắc tật bệnh."]], "35": [["又見勞動之人，自朝至夕經營百務，而身體強健，精神愉快。", "Lại thấy những người lao động, từ sáng đến tối lo toan trăm việc, mà thân thể khỏe mạnh, tinh thần vui sướng."], ["此安逸與勞動之分也。", "Ấy là sự phân biệt giữa an vui thong thả và làm lụng khó nhọc."], ["蓋勞動之時，其停滯之血液促動遊行，疾病自不能發。", "Bởi vì trong lúc lao động, huyết dịch đình trệ được thúc đẩy lưu hành, tật bệnh tự nhiên không thể phát sinh."], ["由此言之，勞動也亦幸福乎哉。", "Do đó mà nói, lao động cũng hạnh phúc thay!"]], "36": [["教育者陶造人才之利器也。", "Giáo dục là lợi khí đào tạo nhân tài."], ["人之初生，智識未開，必有教育以開之，能力未充，必有教育以充之。", "Người ta lúc mới sinh ra, tri thức chưa mở mang, phải có giáo dục để mở mang; năng lực chưa đầy đủ, phải có giáo dục để làm cho đầy đủ."], ["人之不可無教育也明矣。", "Người ta không thể không có giáo dục, điều ấy đã rõ ràng."], ["雖然學貴及辰，而教必有序。", "Tuy nhiên, sự học cốt kịp thời mà phép dạy ắt có thứ tự."], ["初等小學者教育之第一步也。", "Sơ đẳng tiểu học là bước đầu của sự giáo dục."], ["為父母者可不使子女及時入學以廣開其智識而擴充其能力哉。", "Kẻ làm cha mẹ có thể chẳng cho con cái kịp thời đi học để mở mang tri thức và rộng thêm năng lực của chúng sao?"]], "37": [["世人之最可貴者，莫如青年辰代，最可畏者，亦莫如青年辰代。", "Người ta đáng quý nhất không gì bằng thời kỳ thanh niên, mà đáng sợ nhất cũng không gì bằng thời kỳ thanh niên."], ["青年何以可貴。", "Thanh niên vì sao đáng quý?"], ["貴其年富力強，足以有為也。", "Quý vì tuổi còn trẻ, sức đang mạnh, có thể làm nổi việc được."], ["青年何以可畏。", "Thanh niên vì sao đáng sợ?"], ["畏其日征月邁，不能常有此青年也。", "Sợ vì ngày qua tháng lại, không thể có mãi tuổi trẻ ấy."], ["青年之可貴也如此，可畏也又如此，吾願世之有此青年辰代常愛惜之而毋浪費也可。", "Thanh niên đáng quý như vậy, đáng sợ lại như vậy, ta mong rằng những người đang buổi thanh niên nên quý báu lấy, chớ uổng phí mới phải."]], "38": [["師問生曰：「目何用？」", "Thầy hỏi trò rằng: «Mắt dùng làm gì?»"], ["生曰：「司視。」", "Trò đáp: «Chủ nhìn»."], ["「耳何用？」曰：「司聽。」", "«Tai dùng làm gì?» Đáp: «Chủ nghe»."], ["「口何用？」曰：「司言語。」", "«Miệng dùng làm gì?» Đáp: «Chủ nói năng»."], ["「手足何用？」曰：「司動作，行走。」", "«Tay chân dùng làm gì?» Đáp: «Chủ làm lụng, đi chạy»."], ["師曰：「然。目不能視謂之盲；耳不能聽謂之聾；口不能言謂之啞；手不能伸，足不能行，謂之攣，謂之跛。是廢人乎？」", "Thầy nói: «Đúng. Mắt không nhìn được gọi là mù; tai không nghe được gọi là điếc; miệng không nói được gọi là câm; tay không duỗi được, chân không đi được, gọi là co quắp, gọi là bại liệt. Ấy là phế nhân phải không?»"], ["曰：「廢人也。」", "Đáp: «Là phế nhân»."], ["師曰：「然。廢人也。雖然，今有人焉：不盲，不聾，不啞，不攣，不跛，而亦謂之廢人。汝知之乎？」", "Thầy nói: «Đúng. Là phế nhân. Tuy nhiên, nay có người không mù, không điếc, không câm, không co quắp, không bại liệt mà cũng gọi là phế nhân. Trò có biết không?»"], ["曰：「不知。」", "Đáp: «Không biết»."]], "39": [["師曰：「文字，所以紀事也。", "Thầy nói: «Chữ viết là để chép việc."], ["不識字，則臨事而不之見，非盲而何？", "Không biết chữ thì gặp việc mà không thấy, chẳng phải mù là gì?"], ["文字，所以代言也。", "Chữ viết là để thay lời nói."], ["不識字，則聞言而不之覺，非聾而何？", "Không biết chữ thì nghe nói mà không hiểu, chẳng phải điếc là gì?"], ["且文字，所以達意也。", "Chữ viết còn để bày tỏ ý tứ."], ["不識字，則有意而不能達，非啞而何？", "Không biết chữ thì có ý tứ mà không bày tỏ được, chẳng phải câm là gì?"], ["技藝，所以謀生而自立於社會也。", "Tài nghề là để mưu sinh mà tự lập ở xã hội."], ["苟無一藝足以自立，則雖有手足，不亦等於攣與跛乎？", "Nếu không có một nghề đủ để tự lập, thì dù có tay chân, há cũng như co quắp và bại liệt sao?"], ["有一於此，即謂之廢人。", "Có một điều như thế đã gọi là phế nhân,"], ["况數者皆備乎。", "huống hồ có đủ cả mấy điều!"], ["汝欲不為廢人，其自勉焉」。", "Trò muốn không là phế nhân, hãy tự mình gắng sức»."]], "40": [["天下事不進則退，不取則棄，無中立之地位也。", "Mọi việc trên đời chẳng tiến thì lùi, chẳng lấy thì bỏ, không có chỗ đứng ở giữa."], ["蓋事以進取而始能優勝，人以進取而始能生存。", "Việc nhờ tiến thủ mới có thể hơn được, người nhờ tiến thủ mới có thể sinh tồn."], ["所謂不進不生，不取不存之世界也。", "Đó gọi là thế giới chẳng tiến thì chẳng sống, chẳng lấy thì chẳng còn."], ["安有可不圖進取者哉。", "Làm sao có người có thể không lo tiến thủ được?"], ["試以一身言之，學問之不如人，要在深之以研究，此所當進取者也。", "Thử lấy riêng mình mà nói, học vấn chẳng bằng người, ắt phải dụng công nghiên cứu, ấy là điều nên tiến thủ."], ["當進取而不進取焉，如是者謂之畫。", "Nên tiến thủ mà không tiến thủ, như thế gọi là tự hạn."]], "41": [["以一家言之，資產之不如人，要在阜之以生殖，此所當進取者也。", "Lấy một nhà mà nói, tiền của chẳng bằng người, cần phải sinh lợi để được dồi dào, ấy là điều nên tiến thủ."], ["當進取而不進取焉，如是者謂之落。", "Nên tiến thủ mà không tiến thủ, như thế gọi là đọa lạc."], ["以一國言之，政治之不如人，要在加之以組織，此所當進取者也。", "Lấy một nước mà nói, chính trị chẳng bằng người, cần phải tổ chức cho tốt đẹp, ấy là điều nên tiến thủ."], ["當進取而不進取焉，如是者謂之殆。", "Nên tiến thủ mà không tiến thủ, như thế gọi là nguy hiểm."], ["畫也，落也，殆也，皆不進取之惡果也。", "Tự hạn, đọa lạc, nguy hiểm đều là kết quả xấu của sự không tiến thủ."], ["不進取之害亦可見矣。", "Cái hại của sự không tiến thủ cũng có thể thấy rồi vậy."]], "42": [["工以製貨物，開財源者也。", "Nghề thợ là để chế tạo hóa vật, khai thác tài nguyên."], ["商以販貨物，達利源者也。", "Nghề buôn là để mua bán hóa vật, đạt lấy nguồn lợi."], ["二者相因然後財利可以相濟。", "Hai nghề này nương tựa nhau, tài và lợi mới có thể cùng thu được."], ["設有工而無商，則雖製貨如山，而無人販運之，輸送之，則將坐而待售之乎。", "Nếu có nghề thợ mà không có nghề buôn, dù cho hóa vật chế tạo như núi, nhưng không ai mua đi, chuyên chở, thì ngồi mà đợi bán ra chăng?"], ["抑將藏而自用之乎。", "Hay là chứa trữ mà tự dùng chăng?"], ["欲販運之，輸送之，消售之，非商而誰。", "Muốn mua đi, chuyên chở, tiêu thụ hóa vật, không phải nghề buôn thì còn ai?"], ["商之關係於工也大矣。", "Sự quan hệ của nghề buôn và nghề thợ thật lớn lao."], ["故曰二者並重。", "Cho nên nói rằng cả hai nghề đều trọng."]], "43": [["君子與小人何由而判哉。", "Quân tử và tiểu nhân do đâu mà phân biệt?"], ["曰其心異，其事殊也。", "Do lòng dạ của họ khác nhau, việc làm của họ khác nhau."], ["何謂心異。", "Sao gọi là lòng dạ khác nhau?"], ["君子之心公動則思義。", "Lòng người quân tử đặt ở lẽ chung thì nghĩ đến điều nghĩa."], ["小人之心私動則思利。", "Lòng kẻ tiểu nhân đặt ở tư dục nên nghĩ đến điều lợi."], ["何謂事殊。", "Sao gọi là việc làm khác nhau?"], ["君子思義則其所為者無非義。", "Người quân tử nghĩ đến điều nghĩa thì việc họ làm không trái với lẽ phải."], ["小人思利則其所為者無非利。", "Kẻ tiểu nhân nghĩ đến điều lợi nên việc họ làm không trái với điều lợi."], ["君子小人之異若此。", "Sự khác nhau giữa quân tử và tiểu nhân là như thế."], ["故欲知孰為君子，孰為小人，觀其為義為利可得而識之矣。", "Cho nên, muốn biết ai là quân tử, ai là tiểu nhân, hãy xem họ vì nghĩa hay vì lợi là có thể nhận biết được."]], "44": [["夫君子何以獨為義。", "Tại sao người quân tử chỉ vì nghĩa?"], ["小人何以獨為利。", "Tại sao kẻ tiểu nhân chỉ vì lợi?"], ["蓋君子循理，小人狥欲。", "Bởi lẽ người quân tử noi theo đạo lý, kẻ tiểu nhân noi theo tư dục."], ["循理則務盡其當然，狥欲則務求其非分。", "Noi theo đạo lý thì chăm làm tròn chức phận đương nhiên của mình, noi theo tư dục thì lo tìm kiếm tài lợi không đúng với chức phận của mình."], ["是故以身殉道惟君子能之，小人弗為也。", "Thế nên, liều mình chết vì đạo nghĩa, chỉ người quân tử mới làm được, còn kẻ tiểu nhân thì chẳng chịu làm;"], ["以身殉財惟小人能之，君子弗為也。", "liều mình chết vì tài lợi, chỉ kẻ tiểu nhân mới làm được, còn người quân tử thì chẳng chịu làm."], ["此君子之所以流芳，小人之所以遺臭也。", "Bởi thế người quân tử lưu truyền danh thơm, còn kẻ tiểu nhân để lại tiếng xấu."]], "45": [["人類之生，爪牙不及虎豹，膂力不及熊羆，奔走不及麋鹿，飛騰不及燕雀，而卒能役使萬物，得以相生相養而至於今，惟其群也。", "Loài người sinh ra, nanh vuốt không bằng cọp beo, sức vóc không bằng gấu bi, chạy nhảy không bằng nai hươu, bay liệng không bằng én sẻ, thế mà cuối cùng sai khiến được muôn vật, cùng nhau sinh dưỡng đến ngày nay, chỉ vì biết hợp quần."], ["苟人人知合群，人人知愛群，則團體固而人類可保生存矣。", "Nếu mọi người biết hợp quần, biết ái quần thì đoàn thể vững bền, mà loài người giữ được sự sinh tồn."], ["古人云：「折一矢易，折十矢難」。", "Người xưa có nói rằng: «Bẻ một cái tên dễ, bẻ mười cái tên khó»,"], ["蓋群愈大則力愈厚也。", "bởi vì đoàn thể càng đông thì sức mạnh càng lớn."]], "46": [["共和國者，以人民為國家主體。", "Nước cộng hòa coi nhân dân là chủ thể của quốc gia."], ["一切政務，人民自行處理之。", "Hết thảy việc chính trị do nhân dân tự lo liệu."], ["故亦謂之民主國。", "Vì thế cũng gọi là nước dân chủ."], ["雖然，一國之人數至多，欲人人與聞政事，為事勢所不能。", "Tuy nhiên, số người trong một nước rất nhiều, muốn ai nấy cùng dự nghe việc chính trị là điều không thể làm được."], ["於是有選舉之法。", "Do đó có phép tuyển cử."], ["選舉者，由多數人選舉少數人，使之代理政務也。", "Tuyển cử là do số đông người lựa chọn mà bầu số ít người, khiến họ thay mình làm việc chính trị."], ["共和國以總統組織政府，以議員組織國會。", "Nước cộng hòa lấy tổng thống tổ chức chính phủ, lấy các nghị viên tổ chức quốc hội."], ["總統，議員由人民公舉。", "Tổng thống, nghị viên do nhân dân chung bầu lên;"], ["其職權，任期皆有限制，故無專擅之弊。", "chức quyền và nhiệm kỳ đều có hạn chế, cho nên không có cái tệ chuyên quyền."]], "47": [["夫粟稼而後生者也，布帛蠶績而後成者也。", "Thóc lúa do cày cấy mà sau có, vải lụa do chăn tằm kéo sợi mà sau thành."], ["凡一切養生送死之具無不待人力而後完者也。", "Phàm hết thảy đồ dùng để nuôi người sống, chôn kẻ chết, không vật nào không bởi sức người làm nên."], ["然人不可徧為，是以各致其能以相生相養於世界。", "Nhưng người ta không thể làm tất cả, cho nên mỗi người phải đem hết năng lực để nuôi sống nhau ở cõi đời."], ["各致其能乃吾人對於社會之責任也。", "Mỗi người làm hết sức mình là trách nhiệm của chúng ta đối với xã hội."], ["是故業無大小，職無貴賤，惟其所能。", "Thế nên nghề không có lớn nhỏ, chức không có sang hèn, chỉ cốt năng lực riêng của mình."], ["若器皿然，硯之體大於墨，而不能兼墨之所能。", "Ví như đồ dùng, hình thể cái nghiên lớn hơn thỏi mực, nhưng không thể kiêm công việc của thỏi mực;"], ["箸之形等於筆，而不能如筆之所為。", "hình dáng chiếc đũa giống như cây bút, nhưng không thể làm công việc của cây bút."]], "48": [["士農工商諸職業皆為社會之分子。", "Các chức nghiệp sĩ, nông, công, thương đều là phần tử của xã hội."], ["雖不能一人而兼數事，亦不能不就其性之所近以負組織社會之責任也。", "Tuy không thể một người mà kiêm nhiều việc được, nhưng cũng không thể không làm việc thích hợp với tính chất của mình hầu gánh vác trách nhiệm tổ chức xã hội."], ["雖然，農工商之責任，各就其職業之所在而擔負焉。", "Tuy nhiên, các giới nông, công, thương đều tận lực với chức nghiệp để gánh vác trách nhiệm;"], ["吾人自命為士，其責任果何在乎。", "còn chúng ta tự gọi là kẻ sĩ, trách nhiệm thật sự ở chỗ nào?"], ["孜孜文墨，豈亦等於日中為市，徒以之易粟帛器用乎。", "Miệt mài với văn chương há cũng giống như những người buôn bán, chỉ đem đổi lấy thóc lụa đồ dùng hay sao?"], ["是箇人獨善之主義，非負社會之責任者也。", "Đó là chủ nghĩa cầu cái tốt cái hay cho riêng mình, không phải là gánh vác trách nhiệm xã hội."], ["吾人宜自省焉矣。", "Chúng ta nên tự xét điều ấy."]], "49": [["國以民立，民以國存。", "Nước do dân lập, dân nhờ nước còn."], ["無民則國何由成，無國則民何所庇。", "Không có dân thì nước do đâu mà thành, không có nước thì dân nhờ đâu mà được che chở?"], ["故國民必愛國。", "Cho nên dân trong nước phải yêu nước."], ["舟行大海中，卒遇風濤，則舉舟之人，不問種族，不問職業，其相救也，如左右手。", "Thuyền đi trong bể cả, thình lình gặp sóng gió, thì mọi người trong thuyền, không kể chủng tộc, không kể chức nghiệp, giúp đỡ nhau như tay trái, tay phải."], ["何者。", "Tại sao?"], ["舟為眾人所託命，生死共之也。", "Thuyền là nơi nhiều người gởi tính mạng, sống chết cùng nhau."], ["國者，載民之舟也。", "Nước là thuyền chở dân."], ["國之利害，即民之休戚。", "Sự lợi, hại của nước tức là nỗi vui, lo của dân."], ["若人人各顧其私，不以國事為重，或且從而破壞之，其國鮮有能倖存者。", "Nếu mọi người đều nghĩ đến lợi riêng, chẳng coi việc nước là trọng, hoặc lại mặc sức phá hoại, thì nước ít có may mắn tồn tại được."], ["西諺曰：「叛祖國，猶舟人自穴其舟也」。", "Ngạn ngữ Tây phương nói rằng: «Làm phản tổ quốc giống như người trong thuyền tự đục thủng thuyền»."], ["可不戒哉。", "Có thể chẳng phòng bị sao?"]], "50": [["歲月如流，隙駒飛度。", "Thời giờ trôi nhanh như bóng câu chạy qua kẽ hở."], ["春初開課，恍在目前，曾幾何時，倏忽半載，而暑假之期又至矣。", "Đầu xuân khai khóa, còn như ở trước mắt, chẳng mấy chốc nay đã nửa năm, kỳ nghỉ hè lại đến rồi."], ["諸生欣欣然，各有喜色，或能卒業而歸，或能升學而歸。", "Các bạn đều hớn hở vui mừng, hoặc được tốt nghiệp, hoặc được lên lớp mà trở về."], ["余亦顧而樂之，不禁附古人臨別贈言之義為諸生進一說焉。", "Thấy vậy, tôi cũng vui, nên không thể không theo ý nghĩa người xưa khuyên bảo nhau lúc chia tay mà nói ít lời cùng các bạn."], ["諸生就學有年，固知學無止境。", "Các bạn học nhiều năm, vốn đã biết sự học không cùng."], ["對於一己之學業，不妨抽出時間酌量自修。", "Đối với việc học của chính mình, chẳng ngại dành ra một khoảng thời giờ để lo liệu tự trau giồi."], ["求學之地雖假，求學之心則未假。", "Nhà trường tuy nghỉ, nhưng lòng cầu học chưa nghỉ."], ["以我邦之積弱，慮來日之大難。", "Hãy suy ngẫm về sự yếu kém lâu ngày của nước nhà mà liệu tính sự khó khăn lớn lao ở ngày mai."], ["將來我國改造全在莘莘學子。", "Trong tương lai, sự cải tạo nước ta hoàn toàn do lớp thanh niên học sinh."], ["諸生勉乎哉。", "Các bạn hãy cố gắng lên!"]]}</script>
+<script>
+{
+const L=JSON.parse(document.getElementById('data').textContent);
+const ALL=[];L.forEach(l=>l.w.forEach(w=>ALL.push({c:w[0],r:w[1],b:w[2],m:w[3],n:l.n,k:l.n+'-'+w[0]})));
+const KEY='hvtkb-v1';
+let S={sel:[1],mode:'card',known:{},dir:'c',unk:false,shuf:false,qt:'r',len:false,thint:false,rhint:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const short=m=>{let s=m.split(/\s*(?:Một âm|Lại một âm|Cũng viết|Cũng đọc|Số kép|Ta quen)/)[0].trim().replace(/[.:\s]+$/,'');if(!s)s=m;if(s.length>72)s=s.slice(0,70).replace(/\s\S*$/,'')+'…';return s};
+const TONES=/[̣̀́̃̉]/g;
+const vkey=s=>{s=s.normalize('NFD').toLowerCase().trim().replace(/\s+/g,' ');const t=(s.match(TONES)||[]).sort().join('');return s.replace(TONES,'').normalize('NFC')+'|'+t};
+const bare=s=>s.normalize('NFD').toLowerCase().replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').trim();
+const lessonOf=n=>L[n-1];
+const pool=()=>ALL.filter(x=>S.sel.includes(x.n));
+const SD=JSON.parse(document.getElementById('sent').textContent);
+const SN=s=>s.replace(/爲/g,'為').replace(/体/g,'體').replace(/辰/g,'時').replace(/況/g,'况').replace(/闗/g,'關').replace(/羣/g,'群').replace(/姉/g,'姊').replace(/[，。：、；！？\s,.:;!?「」『』（）()]/g,'');
+const sents=n=>SD[n]||[];
+const spool=()=>S.sel.flatMap(n=>sents(n).map(a=>({h:a[0],v:a[1],n})));
+const hl=(h,c)=>esc(h).split(esc(c)).join('<mark>'+esc(c)+'</mark>');
+const sentHtml=x=>{const a=sents(x.n).filter(a=>a[0].includes(x.c)).slice(0,2);return a.length?'<div class="ex"><p class="meta">Câu trong bài</p>'+a.map(a=>`<p class="exh han">${hl(a[0],x.c)}</p><p class="exv">${esc(a[1])}</p>`).join('')+'</div>':''};
+const noSent=()=>S.sel.length?'Các bài đã chọn chưa có câu. Hiện có câu cho bài '+Object.keys(SD).join(', ')+'.':'Chọn ít nhất một bài.';
+
+let voice=null;
+const findVoice=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang))||null}catch(e){}};
+try{findVoice();speechSynthesis.onvoiceschanged=()=>{findVoice();if(S.mode==='card')drawCard()}}catch(e){}
+const say=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';if(voice)u.voice=voice;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+
+/* lesson chips */
+function drawChips(){
+  $('chips').innerHTML=L.map(l=>{
+    const k=l.w.filter(w=>S.known[l.n+'-'+w[0]]).length;
+    return `<button class="chip" data-n="${l.n}" aria-pressed="${S.sel.includes(l.n)}" title="Bài ${l.n}: ${esc(l.t)} (${l.w.length} chữ, thuộc ${k})">${l.n}<i style="width:${Math.round(k/l.w.length*100)}%"></i></button>`}).join('');
+  const p=pool(),k=p.filter(x=>S.known[x.k]).length;
+  let t;
+  if(!S.sel.length)t='Chưa chọn bài nào. Bấm số bài ở trên để bắt đầu.';
+  else if(S.sel.length===1){const l=lessonOf(S.sel[0]);t=`<b>Bài ${l.n}</b> · <span class="han">${esc(l.h)}</span> ${esc(l.t)} · ${p.length} chữ · đã thuộc ${k}`}
+  else t=`<b>${S.sel.length} bài</b> · ${p.length} chữ · đã thuộc ${k}`;
+  $('now').innerHTML=t;
+}
+$('chips').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  const n=+b.dataset.n;
+  S.sel=S.sel.includes(n)?S.sel.filter(x=>x!==n):[...S.sel,n].sort((a,b)=>a-b);
+  changed();
+});
+$('all').onclick=()=>{S.sel=L.map(l=>l.n);changed()};
+$('none').onclick=()=>{S.sel=[];changed()};
+function changed(){save();drawChips();buildDeck();if(S.mode==='quiz')newQ();if(S.mode==='type')newT();if(S.mode==='list')drawList();if(S.mode==='fill')newF();if(S.mode==='tr')newR()}
+
+/* tabs */
+function setMode(m){
+  S.mode=m;save();
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.m===m));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+m));
+  if(m==='card')drawCard();
+  if(m==='quiz'&&!Q)newQ();
+  if(m==='type'){if(!T)newT();setTimeout(()=>$('tin').focus(),0)}
+  if(m==='list')drawList();
+  if(m==='fill'&&!F)newF();
+  if(m==='tr'){if(!R)newR();setTimeout(()=>$('rin').focus(),0)}
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>setMode(t.dataset.m));
+
+/* flashcards */
+let deck=[],idx=0,shown=false;
+function buildDeck(){
+  let d=pool();
+  if(S.unk)d=d.filter(x=>!S.known[x.k]);
+  if(S.shuf)d=shuffle(d);
+  deck=d;idx=0;shown=false;drawCard();
+}
+function drawCard(){
+  const x=deck[idx];
+  $('ccount').textContent=deck.length?`Thẻ ${idx+1} / ${deck.length}`:'';
+  if(!x){
+    $('ctag').textContent='';
+    $('front').innerHTML=`<p class="ask" style="text-align:center">${S.sel.length?'Bạn đã thuộc hết các chữ trong phần đã chọn.':'Chọn ít nhất một bài để bắt đầu.'}</p>`;
+    $('back').innerHTML='';return;
+  }
+  const l=lessonOf(x.n),k=S.known[x.k];
+  $('ctag').textContent=`Bài ${x.n} · ${l.t}${k?' · đã thuộc':''}`;
+  const info=`<p class="rd">${esc(cap(x.r))}</p><p class="meta">Bộ ${esc(x.b)}</p><p class="mean">${esc(x.m)}</p>${sentHtml(x)}${voice?'<button class="say" id="say">Nghe âm đọc</button>':''}`;
+  if(S.dir==='c'){
+    $('front').innerHTML=`<div class="big han">${esc(x.c)}</div>`;
+    $('back').innerHTML=shown?info:`<p class="ask">Âm Hán Việt và nghĩa của chữ này là gì? Bấm “Lật thẻ” để xem.</p>`;
+  }else{
+    $('front').innerHTML=shown?`<div class="big han">${esc(x.c)}</div>`:`<p class="ask" style="text-align:center">Chữ Hán là chữ nào?<br>Bấm để xem.</p>`;
+    $('back').innerHTML=`<p class="rd">${esc(cap(x.r))}</p><p class="mean">${esc(x.m)}</p>`+(shown?`<p class="meta">Bộ ${esc(x.b)}</p>`+sentHtml(x):'');
+  }
+  const sb=$('say');if(sb)sb.onclick=e=>{e.stopPropagation();say(x.r)};
+  $('flip').textContent=shown?'Úp thẻ':'Lật thẻ';
+}
+const flip=()=>{shown=!shown;drawCard()};
+const go=d=>{if(!deck.length)return;idx=(idx+d+deck.length)%deck.length;shown=false;drawCard()};
+const mark=v=>{
+  const x=deck[idx];if(!x)return;
+  if(v)S.known[x.k]=1;else delete S.known[x.k];
+  save();drawChips();
+  if(S.unk&&v){deck.splice(idx,1);if(idx>=deck.length)idx=0;shown=false;drawCard()}else go(1);
+};
+$('face').onclick=flip;$('flip').onclick=flip;
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('yes').onclick=()=>mark(true);$('no').onclick=()=>mark(false);
+$('dir').value=S.dir;$('unk').checked=S.unk;$('shuf').checked=S.shuf;
+$('dir').onchange=e=>{S.dir=e.target.value;save();shown=false;drawCard()};
+$('unk').onchange=e=>{S.unk=e.target.checked;save();buildDeck()};
+$('shuf').onchange=e=>{S.shuf=e.target.checked;save();buildDeck()};
+document.addEventListener('keydown',e=>{
+  if(S.mode!=='card'||e.target.closest('input,select,textarea'))return;
+  if(e.key===' '){e.preventDefault();flip()}
+  else if(e.key==='ArrowRight')go(1);
+  else if(e.key==='ArrowLeft')go(-1);
+  else if(e.key==='1')mark(false);
+  else if(e.key==='2')mark(true);
+});
+
+/* quiz */
+let Q=null,qok=0,qall=0;
+function pick3(x,src,f){
+  const seen=new Set([f(x)]),out=[];
+  for(const y of shuffle(src)){const v=f(y);if(!seen.has(v)){seen.add(v);out.push(y)}if(out.length===3)break}
+  return out;
+}
+function newQ(){
+  const p=pool();
+  $('qfb').textContent='';
+  if(!p.length){Q=null;$('qprompt').innerHTML='<p class="ask">Chọn ít nhất một bài.</p>';$('qch').innerHTML='';return}
+  const un=p.filter(x=>!S.known[x.k]);
+  const x=rnd(un.length&&Math.random()<.75?un:p);
+  const src=p.length>=8?p:ALL;
+  const t=S.qt;
+  const f=t==='r'?(y=>vkey(y.r)):t==='m'?(y=>short(y.m)):(y=>y.c);
+  let opts=shuffle([x,...pick3(x,src,f)]);
+  if(opts.length<4)opts=shuffle([x,...pick3(x,ALL,f)]);
+  Q={x,opts,done:false};
+  $('qprompt').innerHTML=t==='c'
+    ?`<div class="qtext"><div class="rd">${esc(cap(x.r))}</div><div style="margin-top:6px">${esc(short(x.m))}</div></div>`
+    :`<div class="qbig han">${esc(x.c)}</div>`;
+  $('qch').innerHTML=opts.map((o,i)=>`<button data-i="${i}" class="${t==='c'?'hz':''}">${esc(t==='r'?cap(o.r):t==='m'?short(o.m):o.c)}</button>`).join('');
+}
+$('qch').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!Q||Q.done)return;
+  Q.done=true;const o=Q.opts[+b.dataset.i],x=Q.x,ok=o===x;
+  qall++;if(ok)qok++;else{delete S.known[x.k];save();drawChips()}
+  [...$('qch').children].forEach((c,i)=>{if(Q.opts[i]===x)c.classList.add('right');else if(c===b)c.classList.add('wrong')});
+  $('qfb').innerHTML=(ok?'<b style="color:var(--ok)">Đúng.</b> ':'<b style="color:var(--bad)">Chưa đúng.</b> ')+`<span class="han">${esc(x.c)}</span> <b>${esc(cap(x.r))}</b> (bộ ${esc(x.b)}): ${esc(x.m)}`;
+  $('qok').textContent=qok;$('qall').textContent=qall;
+});
+$('qnext').onclick=newQ;
+$('qreset').onclick=()=>{qok=qall=0;$('qok').textContent=0;$('qall').textContent=0;newQ()};
+$('qt').value=S.qt;$('qt').onchange=e=>{S.qt=e.target.value;save();newQ()};
+
+/* typing */
+let T=null,tok=0,tall=0;
+function newT(){
+  const p=pool();$('tfb').textContent='';$('tin').value='';
+  if(!p.length){T=null;$('tchar').textContent='';$('thintx').textContent='Chọn ít nhất một bài.';return}
+  const un=p.filter(x=>!S.known[x.k]);
+  T={x:rnd(un.length&&Math.random()<.75?un:p),done:false};
+  $('tchar').textContent=T.x.c;
+  $('thintx').textContent=S.thint?'Gợi ý: '+short(T.x.m):'';
+  $('tgo').textContent='Kiểm tra';
+}
+$('tform').addEventListener('submit',e=>{
+  e.preventDefault();if(!T)return;
+  if(T.done){newT();$('tin').focus();return}
+  const v=$('tin').value;if(!v.trim())return;
+  const x=T.x,ok=S.len?bare(v)===bare(x.r):vkey(v)===vkey(x.r);
+  T.done=true;tall++;if(ok)tok++;else{delete S.known[x.k];save();drawChips()}
+  $('tok').textContent=tok;$('tall').textContent=tall;
+  $('tfb').innerHTML=(ok?'<b style="color:var(--ok)">Đúng.</b> ':'<b style="color:var(--bad)">Chưa đúng.</b> Đáp án: ')+`<b>${esc(cap(x.r))}</b> · bộ ${esc(x.b)} · ${esc(x.m)}`;
+  $('tgo').textContent='Chữ tiếp';
+});
+$('tskip').onclick=()=>{newT();$('tin').focus()};
+$('len').checked=S.len;$('thint').checked=S.thint;
+$('len').onchange=e=>{S.len=e.target.checked;save()};
+$('thint').onchange=e=>{S.thint=e.target.checked;save();if(T&&!T.done)$('thintx').textContent=S.thint?'Gợi ý: '+short(T.x.m):''};
+
+/* list */
+let lall=false;
+function drawList(){
+  const q=bare($('q').value);
+  const src=lall?ALL:pool();
+  const hit=q?src.filter(x=>x.c.includes($('q').value.trim())||bare(x.r)===q||bare(x.r).startsWith(q)||bare(x.m).includes(q)):src;
+  $('lcount').textContent=`${hit.length} chữ`+(q?' khớp':'')+(lall?' trong cả 50 bài':' trong các bài đã chọn');
+  let last=0,h='';
+  for(const x of hit){
+    if(x.n!==last){last=x.n;const l=lessonOf(x.n);h+=`<tr class="lh"><td colspan="5">Bài ${l.n} · <span class="han">${esc(l.h)}</span> ${esc(l.t)}</td></tr>`}
+    h+=`<tr><td class="hz">${esc(x.c)}</td><td class="r">${esc(cap(x.r))}</td><td>${esc(x.m)}</td><td class="b">${esc(x.b)}</td><td><input type="checkbox" data-k="${esc(x.k)}" ${S.known[x.k]?'checked':''} aria-label="Đã thuộc ${esc(x.r)}"></td></tr>`;
+  }
+  $('lbody').innerHTML=h;
+}
+$('q').addEventListener('input',drawList);
+$('lall').onchange=e=>{lall=e.target.checked;drawList()};
+$('lbody').addEventListener('change',e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  if(e.target.checked)S.known[k]=1;else delete S.known[k];
+  save();drawChips();
+});
+
+/* fill in the blank */
+let F=null,fok=0,fall=0;
+function newF(){
+  $('ffb').textContent='';
+  const p=spool().filter(a=>[...a.h].some(ch=>lessonOf(a.n).w.some(w=>w[0]===ch)));
+  if(!p.length){F=null;$('fprompt').innerHTML=`<p class="ask">${esc(noSent())}</p>`;$('fch').innerHTML='';return}
+  const a=rnd(p),vs=lessonOf(a.n).w.map(w=>w[0]);
+  const cs=[...new Set([...a.h].filter(ch=>vs.includes(ch)))];
+  const un=cs.filter(ch=>!S.known[a.n+'-'+ch]);
+  const c=rnd(un.length?un:cs),x=ALL.find(y=>y.k===a.n+'-'+c);
+  const same=vs.filter(ch=>!a.h.includes(ch));
+  const src=same.length>=3?same:[...new Set(ALL.map(y=>y.c))].filter(ch=>!a.h.includes(ch));
+  const opts=shuffle([c,...shuffle(src).slice(0,3)]);
+  F={a,c,x,opts,done:false};
+  const i=a.h.indexOf(c);
+  $('fprompt').innerHTML=`<div class="qtext"><div class="fh han">${esc(a.h.slice(0,i))}<span class="blank">&nbsp;</span>${esc(a.h.slice(i+1))}</div><div class="exv" style="margin-top:8px">${esc(a.v)}</div></div>`;
+  $('fch').innerHTML=opts.map((o,k)=>`<button data-i="${k}" class="hz">${esc(o)}</button>`).join('');
+}
+$('fch').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!F||F.done)return;
+  F.done=true;const o=F.opts[+b.dataset.i],ok=o===F.c;
+  fall++;if(ok)fok++;else{delete S.known[F.x.k];save();drawChips()}
+  [...$('fch').children].forEach((el,k)=>{if(F.opts[k]===F.c)el.classList.add('right');else if(el===b)el.classList.add('wrong')});
+  $('ffb').innerHTML=(ok?'<b style="color:var(--ok)">Đúng.</b> ':'<b style="color:var(--bad)">Chưa đúng.</b> ')+`<span class="han">${hl(F.a.h,F.c)}</span> · <b>${esc(cap(F.x.r))}</b>: ${esc(short(F.x.m))}`;
+  $('fok').textContent=fok;$('fall').textContent=fall;
+});
+$('fnext').onclick=newF;
+$('freset').onclick=()=>{fok=fall=0;$('fok').textContent=0;$('fall').textContent=0;newF()};
+
+/* type the sentence */
+let R=null,rok=0,rall=0;
+function newR(){
+  $('rfb').textContent='';$('rin').value='';$('rhintx').textContent='';
+  const p=spool();
+  if(!p.length){R=null;$('rprompt').textContent=noSent();return}
+  R={a:rnd(p),done:false};
+  $('rprompt').textContent=R.a.v;
+  $('rhintx').textContent=S.rhint?'Gợi ý: '+shuffle([...R.a.h.replace(/[，。：；、！？「」\s]/g,'')]).join(' '):'';
+  $('rgo').textContent='Kiểm tra';
+}
+const rEnd=ok=>{R.done=true;rall++;if(ok)rok++;$('rok').textContent=rok;$('rall').textContent=rall;$('rgo').textContent='Câu tiếp'};
+$('rform').addEventListener('submit',e=>{
+  e.preventDefault();if(!R)return;
+  if(R.done){newR();$('rin').focus();return}
+  const v=$('rin').value;if(!v.trim())return;
+  const ok=SN(v)===SN(R.a.h);rEnd(ok);
+  $('rfb').innerHTML=(ok?'<b style="color:var(--ok)">Đúng.</b> ':'<b style="color:var(--bad)">Chưa đúng.</b> Đáp án: ')+`<span class="han">${esc(R.a.h)}</span>`;
+});
+$('rshow').onclick=()=>{if(!R||R.done)return;rEnd(false);$('rfb').innerHTML=`Đáp án: <span class="han">${esc(R.a.h)}</span>`};
+$('rskip').onclick=()=>{newR();$('rin').focus()};
+$('rhint').checked=S.rhint;
+$('rhint').onchange=e=>{S.rhint=e.target.checked;save();if(R&&!R.done)$('rhintx').textContent=S.rhint?'Gợi ý: '+shuffle([...R.a.h.replace(/[，。：；、！？「」\s]/g,'')]).join(' '):''};
+
+drawChips();buildDeck();setMode(S.mode);
+}
+</script>
+</body>
+<footer><small>© 2026 Nguyễn Hải Anh</small></footer>
+</html>
